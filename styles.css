@@ -142,3 +142,17 @@ h1{margin:6px 0 6px;font-size:34px;line-height:1.15;letter-spacing:-.5px}
 .tt-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:860px){.app{grid-template-columns:1fr}.track-tabs{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:520px){.track-tabs{grid-template-columns:repeat(2,1fr)}}
+
+/* flowchart */
+.flowchart-box{margin-top:16px;background:#0a121a;border:1px solid #223247;border-radius:14px;padding:14px}
+.flowchart-title{font-size:11px;font-weight:800;color:#9fd3ff;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}
+.flowchart-box svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.fc-node{fill:#13283a;stroke:#4f8fc0;stroke-width:2}
+.fc-start{fill:#143126;stroke:#4fd39a;stroke-width:2}
+.fc-decision{fill:#2a2230;stroke:#ffb36b;stroke-width:2}
+.fc-io{fill:#1a2438;stroke:#8fb7ff;stroke-width:2}
+.fc-text{fill:#eaf3ff;font-family:Outfit, sans-serif;font-size:14px}
+.fc-small{font-size:12px;fill:#cfe0f2}
+.fc-line{stroke:#7fa7cc;stroke-width:2;fill:none}
+.fc-arrow{fill:#7fa7cc}
+.fc-label{fill:#ffcc88;font-size:12px;font-family:Outfit, sans-serif}

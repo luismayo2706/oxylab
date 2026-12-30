@@ -127,7 +127,7 @@
     ui.lessonEyebrow.textContent = ((tr?.name||'') + ' · ' + (l.module||'')).toUpperCase();
     ui.lessonTitle.textContent = l.title;
     ui.lessonSub.textContent = l.sub || '';
-    ui.lessonContent.innerHTML = l.content;
+    ui.lessonContent.innerHTML = l.content + (l.flowchart ? `<div class="flowchart-box"><div class="flowchart-title">Diagrama de flujo</div>${l.flowchart}</div>` : '');
     ui.taskText.innerHTML = l.task;
     ui.lessonXp.textContent = '+'+l.xp+' XP';
     const fileTab = document.querySelector('.file-tab');

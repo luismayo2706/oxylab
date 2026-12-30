@@ -1,4 +1,4 @@
-﻿const CACHE = 'oxylab-v1';
+﻿const CACHE = 'oxylab-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -27,3 +27,5 @@ self.addEventListener('fetch', e => {
     }).catch(() => cached))
   );
 });
+
+

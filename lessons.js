@@ -61,6 +61,13 @@ window.OXYLAB_TRACKS = [
     "icon": "Git",
     "color": "#ffb07a",
     "desc": "Control de versiones"
+  },
+  {
+    "id": "alg",
+    "name": "Algoritmos",
+    "icon": "Alg",
+    "color": "#ffd37a",
+    "desc": "Lógica y diagramas de flujo"
   }
 ];
 
@@ -4163,6 +4170,456 @@ window.OXYLAB_LESSONS = {
         }
       ],
       "mode": "terminal"
+    }
+  ],
+  "alg": [
+    {
+      "id": "alg-1",
+      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "title": "Qué es un algoritmo",
+      "sub": "Pasos ordenados para resolver un problema.",
+      "xp": 10,
+      "content": "<h3>Algoritmo</h3><p>Un algoritmo es una serie de pasos claros y ordenados para lograr un resultado. Ejemplo: receta de cocina.</p><p>Reglas: orden, claridad, fin.</p>",
+      "task": "Muestra el resultado de este algoritmo: imprimir <code>Hola mundo</code>.",
+      "starter": "// escribe el paso final en código\n",
+      "hints": [
+        "Usa console.log(...)"
+      ],
+      "solution": "console.log(\"Hola mundo\");",
+      "tests": [
+        {
+          "name": "Correcto",
+          "type": "output",
+          "expected": "Hola mundo",
+          "hint": "Imprime Hola mundo"
+        }
+      ],
+      "flowchart": "<svg viewBox=\"0 0 320 260\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs><marker id=\"a1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" class=\"fc-arrow\"/></marker></defs>\n<ellipse class=\"fc-start\" cx=\"160\" cy=\"35\" rx=\"70\" ry=\"25\"/><text class=\"fc-text\" x=\"160\" y=\"40\" text-anchor=\"middle\">Inicio</text>\n<line class=\"fc-line\" x1=\"160\" y1=\"60\" x2=\"160\" y2=\"95\" marker-end=\"url(#a1)\"/>\n<rect class=\"fc-io\" x=\"85\" y=\"95\" width=\"150\" height=\"45\" rx=\"6\"/><text class=\"fc-text\" x=\"160\" y=\"123\" text-anchor=\"middle\">Mostrar \"Hola\"</text>\n<line class=\"fc-line\" x1=\"160\" y1=\"140\" x2=\"160\" y2=\"175\" marker-end=\"url(#a1)\"/>\n<ellipse class=\"fc-start\" cx=\"160\" cy=\"200\" rx=\"70\" ry=\"25\"/><text class=\"fc-text\" x=\"160\" y=\"205\" text-anchor=\"middle\">Fin</text>\n</svg>"
+    },
+    {
+      "id": "alg-2",
+      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "title": "Secuencia",
+      "sub": "Un paso tras otro.",
+      "xp": 10,
+      "content": "<h3>Secuencia</h3><p>Los algoritmos se ejecutan en orden, de arriba hacia abajo.</p>",
+      "task": "Muestra primero <code>Paso 1</code> y luego <code>Paso 2</code>.",
+      "starter": "// dos pasos\n",
+      "hints": [
+        "Dos console.log en orden"
+      ],
+      "solution": "console.log(\"Paso 1\");\nconsole.log(\"Paso 2\");",
+      "tests": [
+        {
+          "name": "Correcto",
+          "type": "output",
+          "expected": "Paso 1\nPaso 2",
+          "hint": "En orden."
+        }
+      ]
+    },
+    {
+      "id": "alg-3",
+      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "title": "Entrada, proceso, salida",
+      "sub": "Estructura básica.",
+      "xp": 10,
+      "content": "<h3>Entrada ? Proceso ? Salida</h3><p>Entrada: datos. Proceso: cálculo. Salida: resultado.</p><pre>Entrada: 2 y 3\nProceso: 2 + 3\nSalida: 5</pre>",
+      "task": "Calcula 2+3 y muestra el resultado.",
+      "starter": "// calcula\n",
+      "hints": [
+        "console.log(2 + 3);"
+      ],
+      "solution": "console.log(2 + 3);",
+      "tests": [
+        {
+          "name": "Salida 5",
+          "type": "output",
+          "expected": "5",
+          "hint": "2+3=5"
+        }
+      ]
+    },
+    {
+      "id": "alg-4",
+      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "title": "Diagrama de flujo: s?mbolos",
+      "sub": "Formas básicas.",
+      "xp": 10,
+      "content": "<h3>Símbolos</h3><p><b>?valo</b>: Inicio/Fin. <b>Rect?ngulo</b>: Proceso. <b>Paralelogramo</b>: Entrada/Salida. <b>Rombo</b>: Decisión.</p>",
+      "task": "Representa la salida \"Hola\" imprimi?ndola.",
+      "starter": "// salida\n",
+      "hints": [
+        "console.log(\"Hola\")"
+      ],
+      "solution": "console.log(\"Hola\");",
+      "tests": [
+        {
+          "name": "Correcto",
+          "type": "output",
+          "expected": "Hola",
+          "hint": "Hola"
+        }
+      ],
+      "flowchart": "<svg viewBox=\"0 0 320 260\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs><marker id=\"a1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" class=\"fc-arrow\"/></marker></defs>\n<ellipse class=\"fc-start\" cx=\"160\" cy=\"35\" rx=\"70\" ry=\"25\"/><text class=\"fc-text\" x=\"160\" y=\"40\" text-anchor=\"middle\">Inicio</text>\n<line class=\"fc-line\" x1=\"160\" y1=\"60\" x2=\"160\" y2=\"95\" marker-end=\"url(#a1)\"/>\n<rect class=\"fc-io\" x=\"85\" y=\"95\" width=\"150\" height=\"45\" rx=\"6\"/><text class=\"fc-text\" x=\"160\" y=\"123\" text-anchor=\"middle\">Mostrar \"Hola\"</text>\n<line class=\"fc-line\" x1=\"160\" y1=\"140\" x2=\"160\" y2=\"175\" marker-end=\"url(#a1)\"/>\n<ellipse class=\"fc-start\" cx=\"160\" cy=\"200\" rx=\"70\" ry=\"25\"/><text class=\"fc-text\" x=\"160\" y=\"205\" text-anchor=\"middle\">Fin</text>\n</svg>"
+    },
+    {
+      "id": "alg-5",
+      "module": "Módulo 2 ? Variables y secuencia",
+      "title": "Variable en algoritmo",
+      "sub": "Guardar un dato.",
+      "xp": 15,
+      "content": "<h3>Variable</h3><p>Una variable guarda un dato para usarlo despu?s.</p>",
+      "task": "Crea nombre=\"Ana\" y mu?stralo.",
+      "starter": "// variable\n",
+      "hints": [
+        "let nombre = \"Ana\";"
+      ],
+      "solution": "let nombre = \"Ana\";\nconsole.log(nombre);",
+      "tests": [
+        {
+          "name": "Ana",
+          "type": "output",
+          "expected": "Ana",
+          "hint": "Ana"
+        }
+      ],
+      "flowchart": "<svg viewBox=\"0 0 320 320\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs><marker id=\"a2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" class=\"fc-arrow\"/></marker></defs>\n<ellipse class=\"fc-start\" cx=\"160\" cy=\"30\" rx=\"60\" ry=\"22\"/><text class=\"fc-text\" x=\"160\" y=\"35\" text-anchor=\"middle\">Inicio</text>\n<line class=\"fc-line\" x1=\"160\" y1=\"52\" x2=\"160\" y2=\"80\" marker-end=\"url(#a2)\"/>\n<rect class=\"fc-node\" x=\"80\" y=\"80\" width=\"160\" height=\"40\" rx=\"6\"/><text class=\"fc-text\" x=\"160\" y=\"105\" text-anchor=\"middle\">nombre = \"Ana\"</text>\n<line class=\"fc-line\" x1=\"160\" y1=\"120\" x2=\"160\" y2=\"150\" marker-end=\"url(#a2)\"/>\n<rect class=\"fc-io\" x=\"80\" y=\"150\" width=\"160\" height=\"40\" rx=\"6\"/><text class=\"fc-text\" x=\"160\" y=\"175\" text-anchor=\"middle\">Mostrar nombre</text>\n<line class=\"fc-line\" x1=\"160\" y1=\"190\" x2=\"160\" y2=\"220\" marker-end=\"url(#a2)\"/>\n<ellipse class=\"fc-start\" cx=\"160\" cy=\"245\" rx=\"60\" ry=\"22\"/><text class=\"fc-text\" x=\"160\" y=\"250\" text-anchor=\"middle\">Fin</text>\n</svg>"
+    },
+    {
+      "id": "alg-6",
+      "module": "Módulo 2 ? Variables y secuencia",
+      "title": "Constante en algoritmo",
+      "sub": "Valor fijo.",
+      "xp": 15,
+      "content": "<h3>Constante</h3><p>Una constante no cambia durante el algoritmo.</p>",
+      "task": "Crea const PI = 3.14 y mu?strala.",
+      "starter": "// constante\n",
+      "hints": [
+        "const PI = 3.14;"
+      ],
+      "solution": "const PI = 3.14;\nconsole.log(PI);",
+      "tests": [
+        {
+          "name": "3.14",
+          "type": "output",
+          "expected": "3.14",
+          "hint": "3.14"
+        }
+      ]
+    },
+    {
+      "id": "alg-7",
+      "module": "Módulo 2 ? Variables y secuencia",
+      "title": "Proceso con variables",
+      "sub": "Calcular.",
+      "xp": 15,
+      "content": "<h3>Proceso</h3><p>Usa variables para calcular.</p>",
+      "task": "a=4, b=6, muestra la suma.",
+      "starter": "let a = 4;\nlet b = 6;\n// suma\n",
+      "hints": [
+        "let suma = a + b;"
+      ],
+      "solution": "let a = 4;\nlet b = 6;\nlet suma = a + b;\nconsole.log(suma);",
+      "tests": [
+        {
+          "name": "10",
+          "type": "output",
+          "expected": "10",
+          "hint": "10"
+        }
+      ]
+    },
+    {
+      "id": "alg-8",
+      "module": "Módulo 2 ? Variables y secuencia",
+      "title": "Algoritmo de área",
+      "sub": "Fórmula.",
+      "xp": 15,
+      "content": "<h3>área de rect?ngulo</h3><p>área = base * altura</p>",
+      "task": "base=5, altura=3, muestra área.",
+      "starter": "let base = 5;\nlet altura = 3;\n// área\n",
+      "hints": [
+        "base * altura"
+      ],
+      "solution": "let base = 5;\nlet altura = 3;\nlet area = base * altura;\nconsole.log(area);",
+      "tests": [
+        {
+          "name": "15",
+          "type": "output",
+          "expected": "15",
+          "hint": "15"
+        }
+      ]
+    },
+    {
+      "id": "alg-9",
+      "module": "Módulo 2 ? Variables y secuencia",
+      "title": "Usar constante en fórmula",
+      "sub": "Const + var.",
+      "xp": 20,
+      "content": "<h3>Constante en fórmula</h3><p>Ej: IVA fijo.</p>",
+      "task": "const IVA=16, precio=100, muestra precio+IVA.",
+      "starter": "const IVA = 16;\nlet precio = 100;\n// total\n",
+      "hints": [
+        "precio + IVA"
+      ],
+      "solution": "const IVA = 16;\nlet precio = 100;\nlet total = precio + IVA;\nconsole.log(total);",
+      "tests": [
+        {
+          "name": "116",
+          "type": "output",
+          "expected": "116",
+          "hint": "116"
+        }
+      ]
+    },
+    {
+      "id": "alg-10",
+      "module": "Módulo 2 ? Variables y secuencia",
+      "title": "Algoritmo paso a paso",
+      "sub": "Secuencia completa.",
+      "xp": 20,
+      "content": "<h3>Secuencia completa</h3><p>Definir datos, procesar, mostrar.</p>",
+      "task": "nombre=\"Oxy\", puntos=10, puntos = puntos+5, muestra puntos.",
+      "starter": "let nombre = \"Oxy\";\nlet puntos = 10;\n// actualiza y muestra\n",
+      "hints": [
+        "puntos = puntos + 5;",
+        "console.log(puntos);"
+      ],
+      "solution": "let nombre = \"Oxy\";\nlet puntos = 10;\npuntos = puntos + 5;\nconsole.log(puntos);",
+      "tests": [
+        {
+          "name": "15",
+          "type": "output",
+          "expected": "15",
+          "hint": "15"
+        }
+      ]
+    },
+    {
+      "id": "alg-11",
+      "module": "Módulo 3 ? Decisiones",
+      "title": "Decisión simple",
+      "sub": "Si / no.",
+      "xp": 20,
+      "content": "<h3>Decisión</h3><p>Un rombo representa una condición: sí o no.</p>",
+      "task": "edad=18, si >=18 muestra \"Mayor\".",
+      "starter": "let edad = 18;\n// decisión\n",
+      "hints": [
+        "if (edad >= 18)"
+      ],
+      "solution": "let edad = 18;\nif (edad >= 18) {\n  console.log(\"Mayor\");\n}",
+      "tests": [
+        {
+          "name": "Mayor",
+          "type": "output",
+          "expected": "Mayor",
+          "hint": "Mayor"
+        }
+      ],
+      "flowchart": "<svg viewBox=\"0 0 360 360\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs><marker id=\"a3\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" class=\"fc-arrow\"/></marker></defs>\n<ellipse class=\"fc-start\" cx=\"180\" cy=\"28\" rx=\"55\" ry=\"20\"/><text class=\"fc-text\" x=\"180\" y=\"33\" text-anchor=\"middle\">Inicio</text>\n<line class=\"fc-line\" x1=\"180\" y1=\"48\" x2=\"180\" y2=\"75\" marker-end=\"url(#a3)\"/>\n<rect class=\"fc-node\" x=\"105\" y=\"75\" width=\"150\" height=\"38\" rx=\"6\"/><text class=\"fc-text\" x=\"180\" y=\"99\" text-anchor=\"middle\">edad = 18</text>\n<line class=\"fc-line\" x1=\"180\" y1=\"113\" x2=\"180\" y2=\"145\" marker-end=\"url(#a3)\"/>\n<polygon class=\"fc-decision\" points=\"180,145 250,185 180,225 110,185\"/><text class=\"fc-text fc-small\" x=\"180\" y=\"189\" text-anchor=\"middle\">edad >= 18</text>\n<line class=\"fc-line\" x1=\"250\" y1=\"185\" x2=\"300\" y2=\"185\"/><line class=\"fc-line\" x1=\"300\" y1=\"185\" x2=\"300\" y2=\"240\" marker-end=\"url(#a3)\"/>\n<text class=\"fc-label\" x=\"265\" y=\"178\">Sí</text>\n<line class=\"fc-line\" x1=\"110\" y1=\"185\" x2=\"60\" y2=\"185\"/><line class=\"fc-line\" x1=\"60\" y1=\"185\" x2=\"60\" y2=\"240\" marker-end=\"url(#a3)\"/>\n<text class=\"fc-label\" x=\"78\" y=\"178\">No</text>\n<rect class=\"fc-io\" x=\"245\" y=\"240\" width=\"110\" height=\"36\" rx=\"6\"/><text class=\"fc-small\" x=\"300\" y=\"263\" text-anchor=\"middle\">\"Mayor\"</text>\n<rect class=\"fc-io\" x=\"5\" y=\"240\" width=\"110\" height=\"36\" rx=\"6\"/><text class=\"fc-small\" x=\"60\" y=\"263\" text-anchor=\"middle\">\"Menor\"</text>\n<line class=\"fc-line\" x1=\"300\" y1=\"276\" x2=\"300\" y2=\"310\"/><line class=\"fc-line\" x1=\"60\" y1=\"276\" x2=\"60\" y2=\"310\"/>\n<line class=\"fc-line\" x1=\"60\" y1=\"310\" x2=\"180\" y2=\"310\"/><line class=\"fc-line\" x1=\"300\" y1=\"310\" x2=\"180\" y2=\"310\"/>\n<line class=\"fc-line\" x1=\"180\" y1=\"310\" x2=\"180\" y2=\"330\" marker-end=\"url(#a3)\"/>\n<ellipse class=\"fc-start\" cx=\"180\" cy=\"345\" rx=\"50\" ry=\"18\"/><text class=\"fc-text\" x=\"180\" y=\"350\" text-anchor=\"middle\">Fin</text>\n</svg>"
+    },
+    {
+      "id": "alg-12",
+      "module": "Módulo 3 ? Decisiones",
+      "title": "Si / si no",
+      "sub": "Dos caminos.",
+      "xp": 20,
+      "content": "<h3>If/Else</h3><p>Dos salidas posibles.</p>",
+      "task": "edad=16, si >=18 \"Mayor\" si no \"Menor\".",
+      "starter": "let edad = 16;\n// if else\n",
+      "hints": [
+        "else"
+      ],
+      "solution": "let edad = 16;\nif (edad >= 18) {\n  console.log(\"Mayor\");\n} else {\n  console.log(\"Menor\");\n}",
+      "tests": [
+        {
+          "name": "Menor",
+          "type": "output",
+          "expected": "Menor",
+          "hint": "Menor"
+        }
+      ],
+      "flowchart": "<svg viewBox=\"0 0 360 360\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs><marker id=\"a3\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" class=\"fc-arrow\"/></marker></defs>\n<ellipse class=\"fc-start\" cx=\"180\" cy=\"28\" rx=\"55\" ry=\"20\"/><text class=\"fc-text\" x=\"180\" y=\"33\" text-anchor=\"middle\">Inicio</text>\n<line class=\"fc-line\" x1=\"180\" y1=\"48\" x2=\"180\" y2=\"75\" marker-end=\"url(#a3)\"/>\n<rect class=\"fc-node\" x=\"105\" y=\"75\" width=\"150\" height=\"38\" rx=\"6\"/><text class=\"fc-text\" x=\"180\" y=\"99\" text-anchor=\"middle\">edad = 18</text>\n<line class=\"fc-line\" x1=\"180\" y1=\"113\" x2=\"180\" y2=\"145\" marker-end=\"url(#a3)\"/>\n<polygon class=\"fc-decision\" points=\"180,145 250,185 180,225 110,185\"/><text class=\"fc-text fc-small\" x=\"180\" y=\"189\" text-anchor=\"middle\">edad >= 18</text>\n<line class=\"fc-line\" x1=\"250\" y1=\"185\" x2=\"300\" y2=\"185\"/><line class=\"fc-line\" x1=\"300\" y1=\"185\" x2=\"300\" y2=\"240\" marker-end=\"url(#a3)\"/>\n<text class=\"fc-label\" x=\"265\" y=\"178\">Sí</text>\n<line class=\"fc-line\" x1=\"110\" y1=\"185\" x2=\"60\" y2=\"185\"/><line class=\"fc-line\" x1=\"60\" y1=\"185\" x2=\"60\" y2=\"240\" marker-end=\"url(#a3)\"/>\n<text class=\"fc-label\" x=\"78\" y=\"178\">No</text>\n<rect class=\"fc-io\" x=\"245\" y=\"240\" width=\"110\" height=\"36\" rx=\"6\"/><text class=\"fc-small\" x=\"300\" y=\"263\" text-anchor=\"middle\">\"Mayor\"</text>\n<rect class=\"fc-io\" x=\"5\" y=\"240\" width=\"110\" height=\"36\" rx=\"6\"/><text class=\"fc-small\" x=\"60\" y=\"263\" text-anchor=\"middle\">\"Menor\"</text>\n<line class=\"fc-line\" x1=\"300\" y1=\"276\" x2=\"300\" y2=\"310\"/><line class=\"fc-line\" x1=\"60\" y1=\"276\" x2=\"60\" y2=\"310\"/>\n<line class=\"fc-line\" x1=\"60\" y1=\"310\" x2=\"180\" y2=\"310\"/><line class=\"fc-line\" x1=\"300\" y1=\"310\" x2=\"180\" y2=\"310\"/>\n<line class=\"fc-line\" x1=\"180\" y1=\"310\" x2=\"180\" y2=\"330\" marker-end=\"url(#a3)\"/>\n<ellipse class=\"fc-start\" cx=\"180\" cy=\"345\" rx=\"50\" ry=\"18\"/><text class=\"fc-text\" x=\"180\" y=\"350\" text-anchor=\"middle\">Fin</text>\n</svg>"
+    },
+    {
+      "id": "alg-13",
+      "module": "Módulo 3 ? Decisiones",
+      "title": "Aprobar o reprobar",
+      "sub": "Decisión práctica.",
+      "xp": 20,
+      "content": "<h3>Ejemplo real</h3>",
+      "task": "nota=75, si >=60 muestra \"Aprobado\" si no \"Reprobado\".",
+      "starter": "let nota = 75;\n// decision\n",
+      "hints": [
+        "nota >= 60"
+      ],
+      "solution": "let nota = 75;\nif (nota >= 60) {\n  console.log(\"Aprobado\");\n} else {\n  console.log(\"Reprobado\");\n}",
+      "tests": [
+        {
+          "name": "Aprobado",
+          "type": "output",
+          "expected": "Aprobado",
+          "hint": "Aprobado"
+        }
+      ]
+    },
+    {
+      "id": "alg-14",
+      "module": "Módulo 3 ? Decisiones",
+      "title": "Comparar números",
+      "sub": "Mayor que.",
+      "xp": 20,
+      "content": "<h3>Comparación</h3>",
+      "task": "a=10,b=7, si a>b muestra \"a es mayor\" si no \"b es mayor\".",
+      "starter": "let a = 10;\nlet b = 7;\n// compara\n",
+      "hints": [
+        "a > b"
+      ],
+      "solution": "let a = 10;\nlet b = 7;\nif (a > b) {\n  console.log(\"a es mayor\");\n} else {\n  console.log(\"b es mayor\");\n}",
+      "tests": [
+        {
+          "name": "a es mayor",
+          "type": "output",
+          "expected": "a es mayor",
+          "hint": "a es mayor"
+        }
+      ]
+    },
+    {
+      "id": "alg-15",
+      "module": "Módulo 3 ? Decisiones",
+      "title": "Constante en decisión",
+      "sub": "Umbral fijo.",
+      "xp": 25,
+      "content": "<h3>Umbral</h3><p>Usa una constante como límite.</p>",
+      "task": "const MAYORIA=18, edad=20, si edad>=MAYORIA muestra \"Puede votar\".",
+      "starter": "const MAYORIA = 18;\nlet edad = 20;\n// decision\n",
+      "hints": [
+        "edad >= MAYORIA"
+      ],
+      "solution": "const MAYORIA = 18;\nlet edad = 20;\nif (edad >= MAYORIA) {\n  console.log(\"Puede votar\");\n} else {\n  console.log(\"No puede votar\");\n}",
+      "tests": [
+        {
+          "name": "Puede votar",
+          "type": "output",
+          "expected": "Puede votar",
+          "hint": "Puede votar"
+        }
+      ]
+    },
+    {
+      "id": "alg-16",
+      "module": "Módulo 4 ? Bucles y lógica",
+      "title": "Bucle contado",
+      "sub": "Repetir.",
+      "xp": 25,
+      "content": "<h3>Bucle</h3><p>Repite pasos mientras se cumpla una condición.</p>",
+      "task": "Muestra 1,2,3 usando un for.",
+      "starter": "// bucle\n",
+      "hints": [
+        "for",
+        "i <= 3"
+      ],
+      "solution": "for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}",
+      "tests": [
+        {
+          "name": "1-3",
+          "type": "output",
+          "expected": "1\n2\n3",
+          "hint": "1 2 3"
+        }
+      ],
+      "flowchart": "<svg viewBox=\"0 0 340 360\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs><marker id=\"a4\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" class=\"fc-arrow\"/></marker></defs>\n<ellipse class=\"fc-start\" cx=\"170\" cy=\"28\" rx=\"55\" ry=\"20\"/><text class=\"fc-text\" x=\"170\" y=\"33\" text-anchor=\"middle\">Inicio</text>\n<line class=\"fc-line\" x1=\"170\" y1=\"48\" x2=\"170\" y2=\"75\" marker-end=\"url(#a4)\"/>\n<rect class=\"fc-node\" x=\"100\" y=\"75\" width=\"140\" height=\"36\" rx=\"6\"/><text class=\"fc-text\" x=\"170\" y=\"98\" text-anchor=\"middle\">i = 1</text>\n<line class=\"fc-line\" x1=\"170\" y1=\"111\" x2=\"170\" y2=\"145\" marker-end=\"url(#a4)\"/>\n<polygon class=\"fc-decision\" points=\"170,145 235,180 170,215 105,180\"/><text class=\"fc-text\" x=\"170\" y=\"184\" text-anchor=\"middle\">i <= 3</text>\n<line class=\"fc-line\" x1=\"235\" y1=\"180\" x2=\"290\" y2=\"180\"/><line class=\"fc-line\" x1=\"290\" y1=\"180\" x2=\"290\" y2=\"320\" marker-end=\"url(#a4)\"/>\n<text class=\"fc-label\" x=\"248\" y=\"173\">No</text>\n<line class=\"fc-line\" x1=\"170\" y1=\"215\" x2=\"170\" y2=\"245\" marker-end=\"url(#a4)\"/>\n<text class=\"fc-label\" x=\"178\" y=\"232\">Sí</text>\n<rect class=\"fc-io\" x=\"100\" y=\"245\" width=\"140\" height=\"36\" rx=\"6\"/><text class=\"fc-text\" x=\"170\" y=\"268\" text-anchor=\"middle\">Mostrar i</text>\n<line class=\"fc-line\" x1=\"100\" y1=\"263\" x2=\"50\" y2=\"263\"/><line class=\"fc-line\" x1=\"50\" y1=\"263\" x2=\"50\" y2=\"128\"/><line class=\"fc-line\" x1=\"50\" y1=\"128\" x2=\"170\" y2=\"128\" marker-end=\"url(#a4)\"/>\n<text class=\"fc-small\" x=\"55\" y=\"252\">i = i + 1</text>\n<ellipse class=\"fc-start\" cx=\"290\" cy=\"335\" rx=\"45\" ry=\"18\"/><text class=\"fc-text\" x=\"290\" y=\"340\" text-anchor=\"middle\">Fin</text>\n</svg>"
+    },
+    {
+      "id": "alg-17",
+      "module": "Módulo 4 ? Bucles y lógica",
+      "title": "Bucle con suma",
+      "sub": "Acumulador.",
+      "xp": 25,
+      "content": "<h3>Acumulador</h3><p>Suma valores dentro de un bucle.</p>",
+      "task": "Suma 1+2+3+4+5 y muestra el total (15).",
+      "starter": "let suma = 0;\n// bucle\n",
+      "hints": [
+        "suma = suma + i"
+      ],
+      "solution": "let suma = 0;\nfor (let i = 1; i <= 5; i++) {\n  suma = suma + i;\n}\nconsole.log(suma);",
+      "tests": [
+        {
+          "name": "15",
+          "type": "output",
+          "expected": "15",
+          "hint": "15"
+        }
+      ]
+    },
+    {
+      "id": "alg-18",
+      "module": "Módulo 4 ? Bucles y lógica",
+      "title": "Tabla de multiplicar",
+      "sub": "Bucle práctico.",
+      "xp": 25,
+      "content": "<h3>Tabla</h3>",
+      "task": "Muestra la tabla del 2 (2,4,6,8,10).",
+      "starter": "const NUM = 2;\n// bucle\n",
+      "hints": [
+        "NUM * i"
+      ],
+      "solution": "const NUM = 2;\nfor (let i = 1; i <= 5; i++) {\n  console.log(NUM * i);\n}",
+      "tests": [
+        {
+          "name": "Tabla",
+          "type": "output",
+          "expected": "2\n4\n6\n8\n10",
+          "hint": "2 4 6 8 10"
+        }
+      ]
+    },
+    {
+      "id": "alg-19",
+      "module": "Módulo 4 ? Bucles y lógica",
+      "title": "Algoritmo completo",
+      "sub": "Decisión + cálculo.",
+      "xp": 30,
+      "content": "<h3>Completo</h3><p>Combina entrada, constante, decisión y salida.</p>",
+      "task": "const LIMITE=10, valor=7; si valor < LIMITE muestra \"Dentro\" si no \"Fuera\".",
+      "starter": "const LIMITE = 10;\nlet valor = 7;\n// algoritmo\n",
+      "hints": [
+        "valor < LIMITE"
+      ],
+      "solution": "const LIMITE = 10;\nlet valor = 7;\nif (valor < LIMITE) {\n  console.log(\"Dentro\");\n} else {\n  console.log(\"Fuera\");\n}",
+      "tests": [
+        {
+          "name": "Dentro",
+          "type": "output",
+          "expected": "Dentro",
+          "hint": "Dentro"
+        }
+      ]
+    },
+    {
+      "id": "alg-20",
+      "module": "Módulo 4 ? Bucles y lógica",
+      "title": "Reto final: algoritmo",
+      "sub": "Todo junto.",
+      "xp": 30,
+      "content": "<h3>Reto final</h3><p>Crea un algoritmo que calcule total con descuento.</p>",
+      "task": "const DESCUENTO=10, precio=100, total=precio-DESCUENTO; muestra total.",
+      "starter": "// reto final\n",
+      "hints": [
+        "precio - DESCUENTO"
+      ],
+      "solution": "const DESCUENTO = 10;\nlet precio = 100;\nlet total = precio - DESCUENTO;\nconsole.log(total);",
+      "tests": [
+        {
+          "name": "90",
+          "type": "output",
+          "expected": "90",
+          "hint": "90"
+        }
+      ]
     }
   ]
 };
