@@ -55,16 +55,27 @@
       try {
         auth = await sb('/auth/v1/signup', { method:'POST', body: JSON.stringify({email, password, data:{full_name: payload.last_name1+' '+payload.last_name2+' '+payload.first_name, grade_group: payload.grade_group, role:'student', last_name1:payload.last_name1,last_name2:payload.last_name2,first_name:payload.first_name, username:payload.username}}) });
         if (!auth.access_token) {
+          // email confirmation may be enabled; try sign in anyway
           auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
         }
       } catch (e) {
         // maybe already exists -> try login
-        auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
+        try {
+          auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
+        } catch(e2) {
+          throw new Error(e2.message || e.message || 'No se pudo registrar en Supabase');
+        }
       }
       state.token = auth.access_token; localStorage.setItem('oxylab_token', state.token);
       const userId = auth.user?.id;
       const profile = {id:userId, role:'student', last_name1:payload.last_name1,last_name2:payload.last_name2,first_name:payload.first_name, full_name: payload.last_name1+' '+payload.last_name2+' '+payload.first_name, grade_group:payload.grade_group, email, username: payload.username||'', last_seen:new Date().toISOString()};
-      try { await sb('/rest/v1/profiles', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: JSON.stringify(profile) }); } catch(e) { /* ignore */ }
+      try {
+        await sb('/rest/v1/profiles', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: JSON.stringify(profile) });
+      } catch(e) {
+        // retry without username if column missing
+        const p2 = {...profile}; delete p2.username;
+        try { await sb('/rest/v1/profiles', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: JSON.stringify(p2) }); } catch(e2) { console.warn('profile upsert', e2.message); }
+      }
       state.user = { id:userId, ...profile };
       return state.user;
     }
