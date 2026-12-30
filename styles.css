@@ -329,3 +329,20 @@ body{font-family:'Outfit',system-ui,-apple-system,sans-serif;background:radial-g
 .table-wrap{border-radius:12px}
 .adm-table tbody tr:hover td{background:rgba(106,240,176,.04)}
 #backendModeLabel{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--panel-border)}
+
+
+/* Install banner (mobile/tablet) */
+.install-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:1200;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(20,28,38,.96);border:1px solid rgba(106,240,176,.25);box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(10px)}
+[data-theme="light"] .install-banner{background:rgba(255,255,255,.97);box-shadow:0 18px 50px rgba(20,40,60,.16)}
+.install-banner-icon{width:44px;height:44px;border-radius:12px;background:#101b1b;display:grid;place-items:center;flex:0 0 auto}
+.install-banner-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.install-banner-text strong{font-size:14px;color:var(--text)}
+.install-banner-text span{font-size:12px;color:var(--muted);line-height:1.35}
+.install-banner-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.install-banner .btn-primary{padding:10px 16px;font-size:13px}
+.install-banner .btn-ghost{padding:10px 12px;font-size:13px}
+@media (max-width: 700px){
+  .install-banner{left:10px;right:10px;bottom:10px;flex-direction:column;align-items:flex-start}
+  .install-banner-actions{width:100%}
+  .install-banner-actions button{flex:1}
+}

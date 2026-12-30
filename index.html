@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
 </head>
 <body>
   <div class="bg-glow bg-glow-a"></div>
@@ -442,11 +442,23 @@
     <button class="bnav" data-nav="profile"><span class="bnav-ico">?</span><span>Perfil</span></button>
   </nav>
 
+  <div class="install-banner hidden" id="installBanner">
+    <div class="install-banner-icon"><img src="icons/icon.svg" alt="Oxylab" width="36" height="36"></div>
+    <div class="install-banner-text">
+      <strong>Instala Oxylab en tu dispositivo</strong>
+      <span id="installBannerMsg">?sala como app en tu celular o tablet, incluso sin conexión.</span>
+    </div>
+    <div class="install-banner-actions">
+      <button class="btn-primary" id="btnInstallBanner">Instalar</button>
+      <button class="btn-ghost" id="btnInstallDismiss" aria-label="Cerrar">Ahora no</button>
+    </div>
+  </div>
+
   <canvas id="confetti" class="confetti"></canvas>
-  <script src="supabase/config.js?v=34"></script>
-  <script src="backend.js?v=34"></script>
-  <script src="lessons.js?v=34"></script>
-  <script src="app.js?v=34"></script>
+  <script src="supabase/config.js?v=35"></script>
+  <script src="backend.js?v=35"></script>
+  <script src="lessons.js?v=35"></script>
+  <script src="app.js?v=35"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
