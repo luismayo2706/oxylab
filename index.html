@@ -1,152 +1,256 @@
-﻿<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oxylab — Aprende programando de verdad</title>
   <meta name="theme-color" content="#0d1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Oxylab" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Oxylab: aprende a programar paso a paso con ejercicios prácticos de variables, constantes y más." />
+  <meta name="description" content="Oxylab: aprende a programar paso a paso con ejercicios prácticos." />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
-  <div class="app" id="app">
-    <aside class="sidebar">
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+
+  <!-- ONBOARDING -->
+  <div class="modal" id="onboarding">
+    <div class="modal-card">
+      <div class="modal-mascot"><img src="icon.svg" class="logo-img" alt="Oxy"></div>
+      <h2>Bienvenido a <span class="brand-accent">Oxylab</span></h2>
+      <p class="muted">Aprende a programar paso a paso. Configura tu perfil para empezar.</p>
+      <label class="field-label">Tu nombre</label>
+      <input id="obName" class="input" placeholder="Ej. Luis" maxlength="20" />
+      <label class="field-label">Meta diaria (XP)</label>
+      <div class="choice-row" id="obGoal">
+        <button class="choice" data-goal="30">30 XP</button>
+        <button class="choice active" data-goal="50">50 XP</button>
+        <button class="choice" data-goal="100">100 XP</button>
+      </div>
+      <label class="field-label">¿Qué quieres aprender primero?</label>
+      <select id="obTrack" class="input"></select>
+      <button class="btn-primary btn-full" id="obStart">Empezar a aprender</button>
+    </div>
+  </div>
+
+  <div class="app" id="app" style="display:none">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true"><img src="icon.svg" alt="" width="44" height="44" style="border-radius:12px;display:block"/></div>
-        <div>
-          <div class="brand-name">Oxylab</div>
-          <div class="brand-tag">aprende con Oxy · práctica real</div>
-        </div>
+        <div class="logo" aria-hidden="true"><img src="icon.svg" class="logo-img" alt="Oxylab"></div>
+        <div class="brand-name">Oxy<span class="brand-accent">lab</span></div>
       </div>
-
-      <div class="profile-card">
-        <div class="profile-top">
-          <div class="avatar" id="avatar">R</div>
-          <div>
-            <div class="profile-name" id="profileName">Estudiante</div>
-            <div class="profile-level">Nivel <span id="levelNum">1</span> · <span id="levelTitle">Iniciando</span></div>
-          </div>
+      <nav class="main-nav">
+        <button class="nav-btn active" data-nav="learn">Aprender</button>
+        <button class="nav-btn" data-nav="routes">Rutas</button>
+        <button class="nav-btn" data-nav="practice">Retos</button>
+        <button class="nav-btn" data-nav="profile">Perfil</button>
+      </nav>
+      <div class="topbar-right">
+        <button class="icon-btn" id="btnTheme" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+        <button class="icon-btn hidden" id="btnInstall" title="Instalar app" aria-label="Instalar app">⬇</button>
+        <div class="pill stat-pill streak-pill" title="Racha diaria">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3c1 3-1 4-1 7 0 2 1 3 2 3 2 0 3-2 3-4 0-1 0-2-1-3 3 2 5 5 5 9a8 8 0 1 1-15-4c0-3 2-6 4-8 0 2 1 3 3 3 0-2 0-2 0-3z" fill="#FFB36B"/></svg>
+          <span id="streakCount">0</span>
         </div>
-        <div class="xp-row"><span>XP</span><span id="xpText">0 / 100</span></div>
-        <div class="bar"><i id="xpBar" style="width:0%"></i></div>
-        <div class="stats-grid">
-          <div class="stat"><b id="streakNum">0</b><span>racha</span></div>
-          <div class="stat"><b id="doneNum">0</b><span>lecciones</span></div>
-          <div class="stat"><b id="goalNum">0/3</b><span>meta hoy</span></div>
+        <div class="pill stat-pill xp-pill" title="Experiencia">
+          <span class="xp-gem">◆</span>
+          <span id="xpCount">0</span> XP
         </div>
+        <div class="avatar" id="avatarBtn" title="Perfil"><span id="avatarLetter">O</span></div>
       </div>
+    </header>
 
-      <div class="side-section">
-        <div class="side-title">Ruta: JavaScript</div>
-        <div class="path-list" id="pathList"></div>
-      </div>
-
-      <div class="side-footer">
-        <button class="ghost-btn" id="btnReset" title="Reiniciar progreso local">Reiniciar progreso</button>
-        <div class="muted tiny">Progreso guardado en este dispositivo.</div>
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <div>
-          <div class="eyebrow" id="lessonEyebrow">MÓDULO 1 · FUNDAMENTOS</div>
-          <h1 id="lessonTitle">Cargando...</h1>
-          <p class="lesson-sub" id="lessonSub"></p>
-        </div>
-        <div class="topbar-right">
-          <div class="pill-streak" title="Racha diaria">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3c1 3-1 4-1 6 0 1.5 1 2.5 2.5 2.5S16 10 16 8c2 2 3 4 3 7a7 7 0 1 1-11-5c0 2 1 3 2 3 0-2 1-4 2-6 0-1.5 0-2.5 0-4Z" stroke="#FFCC66" stroke-width="1.8"/></svg>
-            <span id="streakTop">0 días</span>
-          </div>
-        </div>
-      </header>
-
-      <div class="workspace">
-        <section class="panel panel-learn">
+    <!-- LEARN VIEW -->
+    <main class="layout" id="view-learn">
+      <aside class="sidebar">
+        <div class="panel">
           <div class="panel-head">
-            <div class="panel-tabs">
-              <button class="ptab active" data-ptab="learn">Lección</button>
-              <button class="ptab" data-ptab="hints">Pistas</button>
+            <div>
+              <div class="eyebrow">Tu ruta</div>
+              <h2 id="trackTitle">JavaScript</h2>
+              <p class="muted" id="trackDesc">Ruta de fundamentos, paso a paso.</p>
             </div>
-            <div class="chip" id="lessonXp">+20 XP</div>
+            <div class="track-badge" id="trackBadge">JS</div>
           </div>
-          <div class="panel-body" id="learnPane">
-            <div class="oxy-banner"><img src="icon.svg" alt="Oxy" class="oxy-mini"/><div><b>Oxy</b> te acompaña: lee, escribe código y prueba. Si fallas, te digo exactamente qué falta.</div></div>
+          <div class="track-select-wrap">
+            <label class="field-label" for="trackSelect">Ruta</label>
+            <select id="trackSelect" class="track-select"></select>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label"><span>Progreso</span><span id="progressText">0/0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="module-progress" id="moduleProgress"></div>
+        </div>
+
+        <div class="panel panel-map">
+          <div class="panel-head small">
+            <div class="eyebrow">Mapa de ruta</div>
+            <div class="muted tiny" id="mapHint">Toca un nivel</div>
+          </div>
+          <div class="path-map" id="pathList"></div>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <div class="panel lesson-panel">
+          <div class="lesson-top">
+            <div>
+              <div class="eyebrow" id="lessonEyebrow">MÓDULO 1 · VARIABLES</div>
+              <h1 id="lessonTitle">Crea tu primera variable</h1>
+              <p class="muted" id="lessonSub">Guarda un valor y muéstralo en pantalla.</p>
+            </div>
+            <div class="lesson-meta">
+              <span class="pill soft" id="lessonXp">+10 XP</span>
+              <span class="pill soft" id="lessonLang">JavaScript</span>
+            </div>
+          </div>
+          <div class="lesson-body">
             <div class="lesson-content" id="lessonContent"></div>
-            <div class="task-card">
-              <div class="task-label">TU RETO</div>
-              <div class="task-text" id="taskText"></div>
+            <div class="mascot-card" id="mascotCard">
+              <div class="mascot-avatar" id="mascotAvatar" aria-hidden="true">
+                <img src="icon.svg" class="logo-img" alt="Oxy" id="mascotImg">
+              </div>
+              <div>
+                <div class="mascot-name">Oxy</div>
+                <div class="mascot-text" id="mascotText">Vamos paso a paso. Lee la meta y escribe el código.</div>
+              </div>
             </div>
           </div>
-          <div class="panel-body hidden" id="hintsPane">
-            <div class="hint-box">
-              <div class="hint-title">Pista 1</div>
-              <p id="hint1"></p>
-            </div>
-            <div class="hint-box locked" id="hint2Box">
-              <div class="hint-title">Pista 2 <button class="link-btn" id="showHint2">mostrar</button></div>
-              <p id="hint2" class="blurred">...</p>
-            </div>
-            <div class="hint-box locked" id="solutionBox">
-              <div class="hint-title">Solución <button class="link-btn" id="showSolution">mostrar</button></div>
-              <pre id="solutionCode" class="code-block blurred"></pre>
-            </div>
-          </div>
-        </section>
+        </div>
 
-        <section class="panel panel-code">
-          <div class="panel-head">
-            <div class="panel-tabs">
-              <span class="file-tab"><span class="dot"></span>main.js</span>
+        <div class="panel editor-panel">
+          <div class="editor-top">
+            <div class="editor-tabs">
+              <div class="tab active"><span class="dot"></span><span id="fileName">main.js</span></div>
             </div>
-            <div class="panel-actions">
-              <button class="ghost-btn small" id="btnResetCode">Restaurar</button>
-              <button class="run-btn" id="btnRun">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>
-                Ejecutar
-              </button>
+            <div class="editor-actions">
+              <button class="btn-ghost" id="btnReset">Reiniciar</button>
+              <button class="btn-ghost" id="btnFormat" title="Formatear código">Formatear</button>
+              <button class="btn-ghost" id="btnSolution">Ver solución</button>
+              <button class="btn-primary" id="btnRun"><span class="play">▶</span> Ejecutar</button>
             </div>
           </div>
           <div class="editor-wrap">
             <div class="line-nums" id="lineNums">1</div>
-            <textarea class="editor" id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
-          </div>
-          <div class="console-wrap">
-            <div class="console-head">
-              <div class="console-tabs">
-                <button class="ctab active" data-ctab="console">Consola</button>
-                <button class="ctab" data-ctab="tests">Tests <span class="test-badge" id="testBadge">0/0</span></button>
-              </div>
-              <button class="ghost-btn small" id="btnClearConsole">Limpiar</button>
-            </div>
-            <div class="console-body" id="consolePane">
-              <pre class="console-out" id="consoleOut">Ejecuta tu código para ver la salida aquí.</pre>
-            </div>
-            <div class="console-body hidden" id="testsPane">
-              <div id="testsOut" class="tests-out"></div>
+            <div class="code-area">
+              <pre class="code-highlight" id="codeHighlight" aria-hidden="true"></pre>
+              <textarea class="code-editor" id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
             </div>
           </div>
-          <div class="action-bar">
-            <div class="feedback" id="feedback"></div>
-            <button class="next-btn" id="btnCheck">Comprobar y continuar →</button>
+          <div class="editor-bottom">
+            <div class="editor-bottom-left">
+              <div class="editor-hint" id="editorHint">Tip: usa <code>console.log()</code> para mostrar en consola.</div>
+              <div class="autocomplete" id="autocomplete"></div>
+            </div>
+            <div class="editor-status" id="editorStatus">Listo</div>
           </div>
-        </section>
-      </div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="panel console-panel">
+            <div class="panel-head small">
+              <div><div class="eyebrow">Consola</div><div class="muted tiny">Salida de tu programa</div></div>
+              <button class="btn-ghost tiny-btn" id="btnClear">Limpiar</button>
+            </div>
+            <pre class="console-out" id="consoleOut">// La salida aparecerá aquí
+</pre>
+          </div>
+          <div class="panel tests-panel">
+            <div class="panel-head small">
+              <div><div class="eyebrow">Objetivo</div><div class="muted tiny" id="taskText">Completa la tarea.</div></div>
+              <div class="test-badge" id="testBadge">0/1</div>
+            </div>
+            <div class="tests-list" id="testsList"></div>
+            <div class="feedback hidden" id="feedback"></div>
+            <button class="btn-primary btn-next hidden" id="btnNext">Siguiente lección →</button>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- ROUTES VIEW -->
+    <main class="layout single" id="view-routes" style="display:none">
+      <section class="panel">
+        <div class="panel-head"><div><div class="eyebrow">Rutas</div><h2>Elige tu camino</h2><p class="muted">Todas las rutas con progreso guardado.</p></div></div>
+        <div class="routes-grid" id="routesGrid"></div>
+      </section>
+    </main>
+
+    <!-- PRACTICE VIEW -->
+    <main class="layout single" id="view-practice" style="display:none">
+      <section class="panel">
+        <div class="panel-head"><div><div class="eyebrow">Retos</div><h2>Practica y sube de nivel</h2><p class="muted">Reto diario y práctica rápida.</p></div></div>
+        <div class="practice-grid">
+          <div class="practice-card">
+            <h3>Reto diario</h3>
+            <p class="muted" id="dailyDesc">Completa una lección para mantener tu racha.</p>
+            <div class="daily-progress"><div class="progress-bar"><div class="progress-fill" id="dailyFill"></div></div><div class="progress-label"><span id="dailyText">0 / 50 XP</span><span id="dailyStatus">En progreso</span></div></div>
+            <button class="btn-primary" id="btnDaily">Ir al reto</button>
+          </div>
+          <div class="practice-card">
+            <h3>Práctica rápida</h3>
+            <p class="muted">Resuelve una lección aleatoria de tu ruta.</p>
+            <button class="btn-ghost" id="btnRandom">Lección aleatoria</button>
+          </div>
+          <div class="practice-card">
+            <h3>Racha</h3>
+            <p class="muted">Estudia hoy para mantener tu racha.</p>
+            <div class="big-stat"><span id="streakBig">0</span> días</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PROFILE VIEW -->
+    <main class="layout single" id="view-profile" style="display:none">
+      <section class="panel">
+        <div class="panel-head"><div><div class="eyebrow">Perfil</div><h2 id="profileName">Tu perfil</h2><p class="muted">Tu progreso se guarda en este dispositivo.</p></div></div>
+        <div class="profile-grid">
+          <div class="profile-card"><div class="big-stat"><span id="profileXp">0</span> XP</div><div class="muted">Experiencia total</div></div>
+          <div class="profile-card"><div class="big-stat"><span id="profileLevel">1</span></div><div class="muted">Nivel</div></div>
+          <div class="profile-card"><div class="big-stat"><span id="profileDone">0</span></div><div class="muted">Lecciones completadas</div></div>
+          <div class="profile-card"><div class="big-stat"><span id="profileStreak">0</span></div><div class="muted">Racha (días)</div></div>
+        </div>
+        <h3 class="section-title">Logros</h3>
+        <div class="achievements" id="achievements"></div>
+        <h3 class="section-title">Ajustes</h3>
+        <div class="settings-row">
+          <label class="field-label">Nombre</label>
+          <input id="setName" class="input" maxlength="20" />
+        </div>
+        <div class="settings-row">
+          <label class="field-label">Meta diaria (XP)</label>
+          <select id="setGoal" class="input"><option value="30">30 XP</option><option value="50">50 XP</option><option value="100">100 XP</option></select>
+        </div>
+        <button class="btn-primary" id="btnSaveSettings">Guardar ajustes</button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Oxylab · aprende practicando</span>
+      <span class="muted">Progreso guardado localmente</span>
+    </footer>
   </div>
-  <div class="toast" id="toast"></div>
-  <script src="lessons.js?v=14"></script>
-  <script src="app.js?v=13"></script>
+
+  <nav class="bottom-nav" id="bottomNav" style="display:none">
+    <button class="bnav active" data-nav="learn"><span class="bnav-ico">⌂</span><span>Inicio</span></button>
+    <button class="bnav" data-nav="routes"><span class="bnav-ico">◷</span><span>Rutas</span></button>
+    <button class="bnav" data-nav="practice"><span class="bnav-ico">⚡</span><span>Retos</span></button>
+    <button class="bnav" data-nav="profile"><span class="bnav-ico">●</span><span>Perfil</span></button>
+  </nav>
+
+  <canvas id="confetti" class="confetti"></canvas>
+  <script src="lessons.js?v=21"></script>
+  <script src="app.js?v=21"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
@@ -154,17 +258,4 @@
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
 

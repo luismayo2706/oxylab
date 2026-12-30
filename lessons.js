@@ -513,6 +513,447 @@ window.OXYLAB_LESSONS = {
           "hint": "Mensaje completo."
         }
       ]
+    },
+    {
+      "id": "js-21",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Si es mayor",
+      "sub": "Usa if.",
+      "xp": 15,
+      "content": "<h3>if</h3><p>Ejecuta código solo si se cumple una condición.</p>",
+      "task": "Si edad=20 muestra <code>Mayor</code>.",
+      "starter": "let edad = 20;\n// if\n",
+      "hints": [
+        "if (edad >= 18)"
+      ],
+      "solution": "let edad = 20;\nif (edad >= 18) {\n  console.log(\"Mayor\");\n}",
+      "tests": [
+        {
+          "name": "Mayor",
+          "type": "output",
+          "expected": "Mayor",
+          "hint": "Imprime Mayor"
+        }
+      ]
+    },
+    {
+      "id": "js-22",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Si / si no",
+      "sub": "Dos caminos.",
+      "xp": 15,
+      "content": "<h3>if/else</h3>",
+      "task": "Si puntos=3 muestra <code>Pierdes</code> (condición >=5).",
+      "starter": "let puntos = 3;\n// if else\n",
+      "hints": [
+        "else"
+      ],
+      "solution": "let puntos = 3;\nif (puntos >= 5) {\n  console.log(\"Ganas\");\n} else {\n  console.log(\"Pierdes\");\n}",
+      "tests": [
+        {
+          "name": "Pierdes",
+          "type": "output",
+          "expected": "Pierdes",
+          "hint": "3 no es >=5"
+        }
+      ]
+    },
+    {
+      "id": "js-23",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Comparar textos",
+      "sub": "Igualdad.",
+      "xp": 15,
+      "content": "<h3>Comparar</h3>",
+      "task": "Si nombre es \"Oxy\" muestra <code>Hola Oxy</code>.",
+      "starter": "let nombre = \"Oxy\";\n// compara\n",
+      "hints": [
+        "nombre === \"Oxy\""
+      ],
+      "solution": "let nombre = \"Oxy\";\nif (nombre === \"Oxy\") {\n  console.log(\"Hola Oxy\");\n}",
+      "tests": [
+        {
+          "name": "Hola Oxy",
+          "type": "output",
+          "expected": "Hola Oxy",
+          "hint": "Compara nombre"
+        }
+      ]
+    },
+    {
+      "id": "js-24",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Constante como límite",
+      "sub": "Usa const.",
+      "xp": 20,
+      "content": "<h3>Umbral</h3>",
+      "task": "const MIN=10; let valor=12; si valor>=MIN muestra <code>OK</code>.",
+      "starter": "const MIN = 10;\nlet valor = 12;\n// if\n",
+      "hints": [
+        "valor >= MIN"
+      ],
+      "solution": "const MIN = 10;\nlet valor = 12;\nif (valor >= MIN) {\n  console.log(\"OK\");\n}",
+      "tests": [
+        {
+          "name": "OK",
+          "type": "output",
+          "expected": "OK",
+          "hint": "OK"
+        }
+      ]
+    },
+    {
+      "id": "js-25",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Nota aprobada",
+      "sub": "Reto.",
+      "xp": 20,
+      "content": "<h3>Reto</h3>",
+      "task": "nota=45, si >=60 muestra Aprobado si no Reprobado.",
+      "starter": "let nota = 45;\n// decision\n",
+      "hints": [
+        "else"
+      ],
+      "solution": "let nota = 45;\nif (nota >= 60) {\n  console.log(\"Aprobado\");\n} else {\n  console.log(\"Reprobado\");\n}",
+      "tests": [
+        {
+          "name": "Reprobado",
+          "type": "output",
+          "expected": "Reprobado",
+          "hint": "45 es menor a 60"
+        }
+      ]
+    },
+    {
+      "id": "js-26",
+      "module": "Módulo 6 · Bucles",
+      "title": "Contar al 3",
+      "sub": "for básico.",
+      "xp": 15,
+      "content": "<h3>for</h3>",
+      "task": "Muestra 1,2,3.",
+      "starter": "// bucle\n",
+      "hints": [
+        "for",
+        "i <= 3"
+      ],
+      "solution": "for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}",
+      "tests": [
+        {
+          "name": "1-3",
+          "type": "output",
+          "expected": "1\n2\n3",
+          "hint": "1 2 3"
+        }
+      ]
+    },
+    {
+      "id": "js-27",
+      "module": "Módulo 6 · Bucles",
+      "title": "Contar al 5",
+      "sub": "Más repeticiones.",
+      "xp": 15,
+      "content": "<h3>for</h3>",
+      "task": "Muestra números del 1 al 5.",
+      "starter": "// bucle\n",
+      "hints": [
+        "i <= 5"
+      ],
+      "solution": "for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}",
+      "tests": [
+        {
+          "name": "1-5",
+          "type": "output",
+          "expected": "1\n2\n3\n4\n5",
+          "hint": "1 a 5"
+        }
+      ]
+    },
+    {
+      "id": "js-28",
+      "module": "Módulo 6 · Bucles",
+      "title": "Tabla del 2",
+      "sub": "Bucle práctico.",
+      "xp": 20,
+      "content": "<h3>Tabla</h3>",
+      "task": "Muestra 2,4,6,8,10.",
+      "starter": "// tabla\n",
+      "hints": [
+        "i * 2"
+      ],
+      "solution": "for (let i = 1; i <= 5; i++) {\n  console.log(i * 2);\n}",
+      "tests": [
+        {
+          "name": "Tabla",
+          "type": "output",
+          "expected": "2\n4\n6\n8\n10",
+          "hint": "2 4 6 8 10"
+        }
+      ]
+    },
+    {
+      "id": "js-29",
+      "module": "Módulo 6 · Bucles",
+      "title": "Suma acumulada",
+      "sub": "Acumulador.",
+      "xp": 20,
+      "content": "<h3>Acumulador</h3>",
+      "task": "Suma 1 al 5 y muestra 15.",
+      "starter": "let suma = 0;\n// bucle\n",
+      "hints": [
+        "suma = suma + i"
+      ],
+      "solution": "let suma = 0;\nfor (let i = 1; i <= 5; i++) {\n  suma = suma + i;\n}\nconsole.log(suma);",
+      "tests": [
+        {
+          "name": "15",
+          "type": "output",
+          "expected": "15",
+          "hint": "15"
+        }
+      ]
+    },
+    {
+      "id": "js-30",
+      "module": "Módulo 6 · Bucles",
+      "title": "while",
+      "sub": "Otro bucle.",
+      "xp": 20,
+      "content": "<h3>while</h3>",
+      "task": "Muestra 1,2,3 con while.",
+      "starter": "let i = 1;\n// while\n",
+      "hints": [
+        "while"
+      ],
+      "solution": "let i = 1;\nwhile (i <= 3) {\n  console.log(i);\n  i = i + 1;\n}",
+      "tests": [
+        {
+          "name": "1-3",
+          "type": "output",
+          "expected": "1\n2\n3",
+          "hint": "1 2 3"
+        }
+      ]
+    },
+    {
+      "id": "js-31",
+      "module": "Módulo 7 · Funciones",
+      "title": "Tu primera función",
+      "sub": "Reutiliza código.",
+      "xp": 20,
+      "content": "<h3>Función</h3>",
+      "task": "Crea función saludar que muestre <code>Hola</code> y llámala.",
+      "starter": "// función\n",
+      "hints": [
+        "function saludar"
+      ],
+      "solution": "function saludar() {\n  console.log(\"Hola\");\n}\nsaludar();",
+      "tests": [
+        {
+          "name": "Hola",
+          "type": "output",
+          "expected": "Hola",
+          "hint": "Llama saludar()"
+        }
+      ]
+    },
+    {
+      "id": "js-32",
+      "module": "Módulo 7 · Funciones",
+      "title": "Función con parámetro",
+      "sub": "Recibe datos.",
+      "xp": 20,
+      "content": "<h3>Parámetro</h3>",
+      "task": "Saluda a <code>Ana</code>.",
+      "starter": "// función\n",
+      "hints": [
+        "nombre"
+      ],
+      "solution": "function saludar(nombre) {\n  console.log(\"Hola \" + nombre);\n}\nsaludar(\"Ana\");",
+      "tests": [
+        {
+          "name": "Hola Ana",
+          "type": "output",
+          "expected": "Hola Ana",
+          "hint": "Hola Ana"
+        }
+      ]
+    },
+    {
+      "id": "js-33",
+      "module": "Módulo 7 · Funciones",
+      "title": "Retornar valor",
+      "sub": "return.",
+      "xp": 20,
+      "content": "<h3>return</h3>",
+      "task": "Función doble que devuelva 10 para entrada 5.",
+      "starter": "// función\n",
+      "hints": [
+        "return"
+      ],
+      "solution": "function doble(n) {\n  return n * 2;\n}\nconsole.log(doble(5));",
+      "tests": [
+        {
+          "name": "10",
+          "type": "output",
+          "expected": "10",
+          "hint": "10"
+        }
+      ]
+    },
+    {
+      "id": "js-34",
+      "module": "Módulo 7 · Funciones",
+      "title": "Sumar con función",
+      "sub": "Dos parámetros.",
+      "xp": 25,
+      "content": "<h3>Dos parámetros</h3>",
+      "task": "Función sumar(a,b) que muestre 7 para 3 y 4.",
+      "starter": "// función\n",
+      "hints": [
+        "sumar"
+      ],
+      "solution": "function sumar(a, b) {\n  return a + b;\n}\nconsole.log(sumar(3, 4));",
+      "tests": [
+        {
+          "name": "7",
+          "type": "output",
+          "expected": "7",
+          "hint": "7"
+        }
+      ]
+    },
+    {
+      "id": "js-35",
+      "module": "Módulo 7 · Funciones",
+      "title": "Función con constante",
+      "sub": "Combina.",
+      "xp": 25,
+      "content": "<h3>Combina</h3>",
+      "task": "const IVA=0.16; función total(precio) devuelve 116 para 100.",
+      "starter": "const IVA = 0.16;\n// función\n",
+      "hints": [
+        "return"
+      ],
+      "solution": "const IVA = 0.16;\nfunction total(precio) {\n  return precio + precio * IVA;\n}\nconsole.log(total(100));",
+      "tests": [
+        {
+          "name": "116",
+          "type": "output",
+          "expected": "116",
+          "hint": "116"
+        }
+      ]
+    },
+    {
+      "id": "js-36",
+      "module": "Módulo 8 · Arrays",
+      "title": "Tu primer array",
+      "sub": "Lista de valores.",
+      "xp": 15,
+      "content": "<h3>Array</h3>",
+      "task": "Crea array con \"rojo\",\"azul\" y muestra el primero.",
+      "starter": "// array\n",
+      "hints": [
+        "[0]"
+      ],
+      "solution": "let colores = [\"rojo\", \"azul\"];\nconsole.log(colores[0]);",
+      "tests": [
+        {
+          "name": "rojo",
+          "type": "output",
+          "expected": "rojo",
+          "hint": "índice 0"
+        }
+      ]
+    },
+    {
+      "id": "js-37",
+      "module": "Módulo 8 · Arrays",
+      "title": "Segundo elemento",
+      "sub": "Índices.",
+      "xp": 15,
+      "content": "<h3>Índice</h3>",
+      "task": "Del array [\"a\",\"b\",\"c\"] muestra <code>b</code>.",
+      "starter": "let letras = [\"a\", \"b\", \"c\"];\n// muestra b\n",
+      "hints": [
+        "letras[1]"
+      ],
+      "solution": "let letras = [\"a\", \"b\", \"c\"];\nconsole.log(letras[1]);",
+      "tests": [
+        {
+          "name": "b",
+          "type": "output",
+          "expected": "b",
+          "hint": "índice 1"
+        }
+      ]
+    },
+    {
+      "id": "js-38",
+      "module": "Módulo 8 · Arrays",
+      "title": "Longitud",
+      "sub": "length.",
+      "xp": 15,
+      "content": "<h3>length</h3>",
+      "task": "Muestra la longitud de [10,20,30,40].",
+      "starter": "let nums = [10,20,30,40];\n// length\n",
+      "hints": [
+        ".length"
+      ],
+      "solution": "let nums = [10,20,30,40];\nconsole.log(nums.length);",
+      "tests": [
+        {
+          "name": "4",
+          "type": "output",
+          "expected": "4",
+          "hint": "4 elementos"
+        }
+      ]
+    },
+    {
+      "id": "js-39",
+      "module": "Módulo 8 · Arrays",
+      "title": "Recorrer array",
+      "sub": "for + array.",
+      "xp": 20,
+      "content": "<h3>Recorrer</h3>",
+      "task": "Muestra cada elemento de [\"Ana\",\"Luis\",\"Oxy\"].",
+      "starter": "let nombres = [\"Ana\", \"Luis\", \"Oxy\"];\n// for\n",
+      "hints": [
+        "nombres.length"
+      ],
+      "solution": "let nombres = [\"Ana\", \"Luis\", \"Oxy\"];\nfor (let i = 0; i < nombres.length; i++) {\n  console.log(nombres[i]);\n}",
+      "tests": [
+        {
+          "name": "Nombres",
+          "type": "output",
+          "expected": "Ana\nLuis\nOxy",
+          "hint": "3 nombres"
+        }
+      ]
+    },
+    {
+      "id": "js-40",
+      "module": "Módulo 8 · Arrays",
+      "title": "Suma de array",
+      "sub": "Acumula.",
+      "xp": 25,
+      "content": "<h3>Suma</h3>",
+      "task": "Suma los valores de [1,2,3,4] y muestra 10.",
+      "starter": "let nums = [1,2,3,4];\nlet suma = 0;\n// suma\n",
+      "hints": [
+        "suma\\s*[+=]"
+      ],
+      "solution": "let nums = [1,2,3,4];\nlet suma = 0;\nfor (let i = 0; i < nums.length; i++) {\n  suma = suma + nums[i];\n}\nconsole.log(suma);",
+      "tests": [
+        {
+          "name": "10",
+          "type": "output",
+          "expected": "10",
+          "hint": "10"
+        }
+      ]
     }
   ],
   "py": [
@@ -1396,6 +1837,446 @@ window.OXYLAB_LESSONS = {
           "type": "output",
           "expected": "Oxylab tiene 20 lecciones",
           "hint": "Mensaje completo."
+        }
+      ]
+    },
+    {
+      "id": "ts-21",
+      "module": "Módulo 5 · Condicionales",
+      "title": "If con tipos",
+      "sub": "Decisión tipada.",
+      "xp": 15,
+      "content": "<h3>if</h3><p>Las condiciones funcionan igual, con tipos.</p>",
+      "task": "edad:number=20; si >=18 muestra <code>Mayor</code>.",
+      "starter": "let edad: number = 20;\n// if\n",
+      "hints": [
+        "if"
+      ],
+      "solution": "let edad: number = 20;\nif (edad >= 18) {\n  console.log(\"Mayor\");\n}",
+      "tests": [
+        {
+          "name": "Mayor",
+          "type": "output",
+          "expected": "Mayor",
+          "hint": "Mayor"
+        }
+      ]
+    },
+    {
+      "id": "ts-22",
+      "module": "Módulo 5 · Condicionales",
+      "title": "If / else",
+      "sub": "Dos caminos.",
+      "xp": 15,
+      "content": "<h3>if/else</h3>",
+      "task": "puntos:number=3; si >=5 Ganas si no Pierdes.",
+      "starter": "let puntos: number = 3;\n// if else\n",
+      "hints": [
+        "else"
+      ],
+      "solution": "let puntos: number = 3;\nif (puntos >= 5) {\n  console.log(\"Ganas\");\n} else {\n  console.log(\"Pierdes\");\n}",
+      "tests": [
+        {
+          "name": "Pierdes",
+          "type": "output",
+          "expected": "Pierdes",
+          "hint": "Pierdes"
+        }
+      ]
+    },
+    {
+      "id": "ts-23",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Comparar string",
+      "sub": "Igualdad.",
+      "xp": 15,
+      "content": "<h3>Comparar</h3>",
+      "task": "nombre:string=\"Oxy\"; si es Oxy muestra Hola Oxy.",
+      "starter": "let nombre: string = \"Oxy\";\n// compara\n",
+      "hints": [
+        "=== \"Oxy\""
+      ],
+      "solution": "let nombre: string = \"Oxy\";\nif (nombre === \"Oxy\") {\n  console.log(\"Hola Oxy\");\n}",
+      "tests": [
+        {
+          "name": "Hola Oxy",
+          "type": "output",
+          "expected": "Hola Oxy",
+          "hint": "Hola Oxy"
+        }
+      ]
+    },
+    {
+      "id": "ts-24",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Constante límite",
+      "sub": "const.",
+      "xp": 20,
+      "content": "<h3>Umbral</h3>",
+      "task": "const MIN:number=10; valor:number=12; si >=MIN muestra OK.",
+      "starter": "const MIN: number = 10;\nlet valor: number = 12;\n// if\n",
+      "hints": [
+        "MIN"
+      ],
+      "solution": "const MIN: number = 10;\nlet valor: number = 12;\nif (valor >= MIN) {\n  console.log(\"OK\");\n}",
+      "tests": [
+        {
+          "name": "OK",
+          "type": "output",
+          "expected": "OK",
+          "hint": "OK"
+        }
+      ]
+    },
+    {
+      "id": "ts-25",
+      "module": "Módulo 5 · Condicionales",
+      "title": "Aprobado/Reprobado",
+      "sub": "Reto.",
+      "xp": 20,
+      "content": "<h3>Reto</h3>",
+      "task": "nota:number=45; >=60 Aprobado si no Reprobado.",
+      "starter": "let nota: number = 45;\n// decision\n",
+      "hints": [
+        "else"
+      ],
+      "solution": "let nota: number = 45;\nif (nota >= 60) {\n  console.log(\"Aprobado\");\n} else {\n  console.log(\"Reprobado\");\n}",
+      "tests": [
+        {
+          "name": "Reprobado",
+          "type": "output",
+          "expected": "Reprobado",
+          "hint": "Reprobado"
+        }
+      ]
+    },
+    {
+      "id": "ts-26",
+      "module": "Módulo 6 · Bucles",
+      "title": "for 1 a 3",
+      "sub": "Bucle.",
+      "xp": 15,
+      "content": "<h3>for</h3>",
+      "task": "Muestra 1,2,3.",
+      "starter": "// bucle\n",
+      "hints": [
+        "for"
+      ],
+      "solution": "for (let i: number = 1; i <= 3; i++) {\n  console.log(i);\n}",
+      "tests": [
+        {
+          "name": "1-3",
+          "type": "output",
+          "expected": "1\n2\n3",
+          "hint": "1 2 3"
+        }
+      ]
+    },
+    {
+      "id": "ts-27",
+      "module": "Módulo 6 · Bucles",
+      "title": "for 1 a 5",
+      "sub": "Bucle.",
+      "xp": 15,
+      "content": "<h3>for</h3>",
+      "task": "Muestra 1 a 5.",
+      "starter": "// bucle\n",
+      "hints": [
+        "i <= 5"
+      ],
+      "solution": "for (let i: number = 1; i <= 5; i++) {\n  console.log(i);\n}",
+      "tests": [
+        {
+          "name": "1-5",
+          "type": "output",
+          "expected": "1\n2\n3\n4\n5",
+          "hint": "1-5"
+        }
+      ]
+    },
+    {
+      "id": "ts-28",
+      "module": "Módulo 6 · Bucles",
+      "title": "Tabla del 2",
+      "sub": "Bucle.",
+      "xp": 20,
+      "content": "<h3>Tabla</h3>",
+      "task": "Muestra 2,4,6,8,10.",
+      "starter": "// tabla\n",
+      "hints": [
+        "i * 2"
+      ],
+      "solution": "for (let i: number = 1; i <= 5; i++) {\n  console.log(i * 2);\n}",
+      "tests": [
+        {
+          "name": "Tabla",
+          "type": "output",
+          "expected": "2\n4\n6\n8\n10",
+          "hint": "tabla"
+        }
+      ]
+    },
+    {
+      "id": "ts-29",
+      "module": "Módulo 6 · Bucles",
+      "title": "Acumulador",
+      "sub": "Suma.",
+      "xp": 20,
+      "content": "<h3>Acumulador</h3>",
+      "task": "Suma 1..5 muestra 15.",
+      "starter": "let suma: number = 0;\n// bucle\n",
+      "hints": [
+        "suma = suma + i"
+      ],
+      "solution": "let suma: number = 0;\nfor (let i: number = 1; i <= 5; i++) {\n  suma = suma + i;\n}\nconsole.log(suma);",
+      "tests": [
+        {
+          "name": "15",
+          "type": "output",
+          "expected": "15",
+          "hint": "15"
+        }
+      ]
+    },
+    {
+      "id": "ts-30",
+      "module": "Módulo 6 · Bucles",
+      "title": "while",
+      "sub": "Bucle.",
+      "xp": 20,
+      "content": "<h3>while</h3>",
+      "task": "Muestra 1,2,3 con while.",
+      "starter": "let i: number = 1;\n// while\n",
+      "hints": [
+        "while"
+      ],
+      "solution": "let i: number = 1;\nwhile (i <= 3) {\n  console.log(i);\n  i = i + 1;\n}",
+      "tests": [
+        {
+          "name": "1-3",
+          "type": "output",
+          "expected": "1\n2\n3",
+          "hint": "1 2 3"
+        }
+      ]
+    },
+    {
+      "id": "ts-31",
+      "module": "Módulo 7 · Funciones",
+      "title": "Función tipada",
+      "sub": "Reutiliza.",
+      "xp": 20,
+      "content": "<h3>Función</h3>",
+      "task": "Función saludar() muestra Hola.",
+      "starter": "// función\n",
+      "hints": [
+        "function saludar"
+      ],
+      "solution": "function saludar(): void {\n  console.log(\"Hola\");\n}\nsaludar();",
+      "tests": [
+        {
+          "name": "Hola",
+          "type": "output",
+          "expected": "Hola",
+          "hint": "Hola"
+        }
+      ]
+    },
+    {
+      "id": "ts-32",
+      "module": "Módulo 7 · Funciones",
+      "title": "Parámetro tipado",
+      "sub": "Parámetros.",
+      "xp": 20,
+      "content": "<h3>Parámetro</h3>",
+      "task": "saludar(nombre:string) muestra Hola Ana.",
+      "starter": "// función\n",
+      "hints": [
+        "nombre: string"
+      ],
+      "solution": "function saludar(nombre: string): void {\n  console.log(\"Hola \" + nombre);\n}\nsaludar(\"Ana\");",
+      "tests": [
+        {
+          "name": "Hola Ana",
+          "type": "output",
+          "expected": "Hola Ana",
+          "hint": "Hola Ana"
+        }
+      ]
+    },
+    {
+      "id": "ts-33",
+      "module": "Módulo 7 · Funciones",
+      "title": "Return",
+      "sub": "Devuelve valor.",
+      "xp": 20,
+      "content": "<h3>return</h3>",
+      "task": "doble(n:number):number devuelve n*2. Muestra doble(5).",
+      "starter": "// función\n",
+      "hints": [
+        "return"
+      ],
+      "solution": "function doble(n: number): number {\n  return n * 2;\n}\nconsole.log(doble(5));",
+      "tests": [
+        {
+          "name": "10",
+          "type": "output",
+          "expected": "10",
+          "hint": "10"
+        }
+      ]
+    },
+    {
+      "id": "ts-34",
+      "module": "Módulo 7 · Funciones",
+      "title": "Sumar",
+      "sub": "Dos params.",
+      "xp": 25,
+      "content": "<h3>Sumar</h3>",
+      "task": "sumar(a:number,b:number) devuelve 7 para 3,4.",
+      "starter": "// función\n",
+      "hints": [
+        "return a + b"
+      ],
+      "solution": "function sumar(a: number, b: number): number {\n  return a + b;\n}\nconsole.log(sumar(3, 4));",
+      "tests": [
+        {
+          "name": "7",
+          "type": "output",
+          "expected": "7",
+          "hint": "7"
+        }
+      ]
+    },
+    {
+      "id": "ts-35",
+      "module": "Módulo 7 · Funciones",
+      "title": "Función + const",
+      "sub": "Combina.",
+      "xp": 25,
+      "content": "<h3>Combina</h3>",
+      "task": "IVA=0.16; total(precio) muestra 116 para 100.",
+      "starter": "const IVA: number = 0.16;\n// función\n",
+      "hints": [
+        "return"
+      ],
+      "solution": "const IVA: number = 0.16;\nfunction total(precio: number): number {\n  return precio + precio * IVA;\n}\nconsole.log(total(100));",
+      "tests": [
+        {
+          "name": "116",
+          "type": "output",
+          "expected": "116",
+          "hint": "116"
+        }
+      ]
+    },
+    {
+      "id": "ts-36",
+      "module": "Módulo 8 · Arrays",
+      "title": "Array de strings",
+      "sub": "Lista.",
+      "xp": 15,
+      "content": "<h3>Array</h3>",
+      "task": "Array con rojo, azul; muestra el primero.",
+      "starter": "// array\n",
+      "hints": [
+        "[0]"
+      ],
+      "solution": "let colores: string[] = [\"rojo\", \"azul\"];\nconsole.log(colores[0]);",
+      "tests": [
+        {
+          "name": "rojo",
+          "type": "output",
+          "expected": "rojo",
+          "hint": "rojo"
+        }
+      ]
+    },
+    {
+      "id": "ts-37",
+      "module": "Módulo 8 · Arrays",
+      "title": "Índice",
+      "sub": "Acceso.",
+      "xp": 15,
+      "content": "<h3>Índice</h3>",
+      "task": "De [\"a\",\"b\",\"c\"] muestra b.",
+      "starter": "let letras: string[] = [\"a\",\"b\",\"c\"];\n// muestra b\n",
+      "hints": [
+        "letras[1]"
+      ],
+      "solution": "let letras: string[] = [\"a\", \"b\", \"c\"];\nconsole.log(letras[1]);",
+      "tests": [
+        {
+          "name": "b",
+          "type": "output",
+          "expected": "b",
+          "hint": "b"
+        }
+      ]
+    },
+    {
+      "id": "ts-38",
+      "module": "Módulo 8 · Arrays",
+      "title": "Length",
+      "sub": "Tamaño.",
+      "xp": 15,
+      "content": "<h3>length</h3>",
+      "task": "Muestra longitud de [10,20,30,40].",
+      "starter": "let nums: number[] = [10,20,30,40];\n// length\n",
+      "hints": [
+        ".length"
+      ],
+      "solution": "let nums: number[] = [10,20,30,40];\nconsole.log(nums.length);",
+      "tests": [
+        {
+          "name": "4",
+          "type": "output",
+          "expected": "4",
+          "hint": "4"
+        }
+      ]
+    },
+    {
+      "id": "ts-39",
+      "module": "Módulo 8 · Arrays",
+      "title": "Recorrer",
+      "sub": "for + array.",
+      "xp": 20,
+      "content": "<h3>Recorrer</h3>",
+      "task": "Muestra Ana,Luis,Oxy.",
+      "starter": "let nombres: string[] = [\"Ana\",\"Luis\",\"Oxy\"];\n// for\n",
+      "hints": [
+        "nombres.length"
+      ],
+      "solution": "let nombres: string[] = [\"Ana\", \"Luis\", \"Oxy\"];\nfor (let i: number = 0; i < nombres.length; i++) {\n  console.log(nombres[i]);\n}",
+      "tests": [
+        {
+          "name": "Nombres",
+          "type": "output",
+          "expected": "Ana\nLuis\nOxy",
+          "hint": "3"
+        }
+      ]
+    },
+    {
+      "id": "ts-40",
+      "module": "Módulo 8 · Arrays",
+      "title": "Sumar array",
+      "sub": "Acumula.",
+      "xp": 25,
+      "content": "<h3>Suma</h3>",
+      "task": "Suma [1,2,3,4] = 10.",
+      "starter": "let nums: number[] = [1,2,3,4];\nlet suma: number = 0;\n// suma\n",
+      "hints": [
+        "suma = suma + nums[i]"
+      ],
+      "solution": "let nums: number[] = [1,2,3,4];\nlet suma: number = 0;\nfor (let i: number = 0; i < nums.length; i++) {\n  suma = suma + nums[i];\n}\nconsole.log(suma);",
+      "tests": [
+        {
+          "name": "10",
+          "type": "output",
+          "expected": "10",
+          "hint": "10"
         }
       ]
     }
@@ -4618,6 +5499,226 @@ window.OXYLAB_LESSONS = {
           "type": "output",
           "expected": "90",
           "hint": "90"
+        }
+      ]
+    },
+    {
+      "id": "alg-21",
+      "module": "Módulo 5 · Funciones",
+      "title": "Algoritmo con función",
+      "sub": "Reutiliza pasos.",
+      "xp": 20,
+      "content": "<h3>Función</h3><p>Una función empaqueta un algoritmo reutilizable.</p>",
+      "task": "Crea saludar() que muestre Hola y llámala.",
+      "starter": "// función\n",
+      "hints": [
+        "function saludar"
+      ],
+      "solution": "function saludar() {\n  console.log(\"Hola\");\n}\nsaludar();",
+      "tests": [
+        {
+          "name": "Hola",
+          "type": "output",
+          "expected": "Hola",
+          "hint": "Hola"
+        }
+      ]
+    },
+    {
+      "id": "alg-22",
+      "module": "Módulo 5 · Funciones",
+      "title": "Parámetro",
+      "sub": "Entrada de función.",
+      "xp": 20,
+      "content": "<h3>Parámetro</h3>",
+      "task": "saludar(nombre) muestra Hola Ana.",
+      "starter": "// función\n",
+      "hints": [
+        "nombre"
+      ],
+      "solution": "function saludar(nombre) {\n  console.log(\"Hola \" + nombre);\n}\nsaludar(\"Ana\");",
+      "tests": [
+        {
+          "name": "Hola Ana",
+          "type": "output",
+          "expected": "Hola Ana",
+          "hint": "Hola Ana"
+        }
+      ]
+    },
+    {
+      "id": "alg-23",
+      "module": "Módulo 5 · Funciones",
+      "title": "Return",
+      "sub": "Salida de función.",
+      "xp": 20,
+      "content": "<h3>Return</h3>",
+      "task": "doble(n) devuelve n*2. Muestra doble(5).",
+      "starter": "// función\n",
+      "hints": [
+        "return"
+      ],
+      "solution": "function doble(n) {\n  return n * 2;\n}\nconsole.log(doble(5));",
+      "tests": [
+        {
+          "name": "10",
+          "type": "output",
+          "expected": "10",
+          "hint": "10"
+        }
+      ]
+    },
+    {
+      "id": "alg-24",
+      "module": "Módulo 5 · Funciones",
+      "title": "Función suma",
+      "sub": "Dos entradas.",
+      "xp": 25,
+      "content": "<h3>Suma</h3>",
+      "task": "sumar(a,b) devuelve suma. Muestra sumar(3,4).",
+      "starter": "// función\n",
+      "hints": [
+        "return a + b"
+      ],
+      "solution": "function sumar(a, b) {\n  return a + b;\n}\nconsole.log(sumar(3, 4));",
+      "tests": [
+        {
+          "name": "7",
+          "type": "output",
+          "expected": "7",
+          "hint": "7"
+        }
+      ]
+    },
+    {
+      "id": "alg-25",
+      "module": "Módulo 5 · Funciones",
+      "title": "Algoritmo reutilizable",
+      "sub": "Aplicación.",
+      "xp": 25,
+      "content": "<h3>Aplicar</h3>",
+      "task": "Función esMayor(edad) devuelve true/false; muestra esMayor(20).",
+      "starter": "// función\n",
+      "hints": [
+        "return"
+      ],
+      "solution": "function esMayor(edad) {\n  return edad >= 18;\n}\nconsole.log(esMayor(20));",
+      "tests": [
+        {
+          "name": "true",
+          "type": "output",
+          "expected": "true",
+          "hint": "true"
+        }
+      ]
+    },
+    {
+      "id": "alg-26",
+      "module": "Módulo 6 · Arrays",
+      "title": "Lista",
+      "sub": "Estructura de datos.",
+      "xp": 15,
+      "content": "<h3>Array</h3>",
+      "task": "Crea array con 1,2,3 y muestra el primero.",
+      "starter": "// array\n",
+      "hints": [
+        "[0]"
+      ],
+      "solution": "let nums = [1,2,3];\nconsole.log(nums[0]);",
+      "tests": [
+        {
+          "name": "1",
+          "type": "output",
+          "expected": "1",
+          "hint": "1"
+        }
+      ]
+    },
+    {
+      "id": "alg-27",
+      "module": "Módulo 6 · Arrays",
+      "title": "Recorrer lista",
+      "sub": "Bucle + array.",
+      "xp": 20,
+      "content": "<h3>Recorrer</h3>",
+      "task": "Muestra cada elemento de [\"A\",\"B\",\"C\"].",
+      "starter": "let letras = [\"A\",\"B\",\"C\"];\n// recorre\n",
+      "hints": [
+        "letras.length"
+      ],
+      "solution": "let letras = [\"A\",\"B\",\"C\"];\nfor (let i = 0; i < letras.length; i++) {\n  console.log(letras[i]);\n}",
+      "tests": [
+        {
+          "name": "ABC",
+          "type": "output",
+          "expected": "A\nB\nC",
+          "hint": "A B C"
+        }
+      ]
+    },
+    {
+      "id": "alg-28",
+      "module": "Módulo 6 · Arrays",
+      "title": "Buscar mayor",
+      "sub": "Algoritmo.",
+      "xp": 25,
+      "content": "<h3>Máximo</h3><p>Recorre y compara para hallar el mayor.</p>",
+      "task": "Encuentra el mayor en [3,9,5] y muéstralo.",
+      "starter": "let nums = [3,9,5];\nlet max = nums[0];\n// busca\n",
+      "hints": [
+        "if"
+      ],
+      "solution": "let nums = [3,9,5];\nlet max = nums[0];\nfor (let i = 1; i < nums.length; i++) {\n  if (nums[i] > max) { max = nums[i]; }\n}\nconsole.log(max);",
+      "tests": [
+        {
+          "name": "9",
+          "type": "output",
+          "expected": "9",
+          "hint": "9"
+        }
+      ]
+    },
+    {
+      "id": "alg-29",
+      "module": "Módulo 6 · Arrays",
+      "title": "Contar pares",
+      "sub": "Condición + bucle.",
+      "xp": 25,
+      "content": "<h3>Contar</h3>",
+      "task": "Cuenta cuántos números pares hay en [1,2,3,4] (respuesta 2).",
+      "starter": "let nums = [1,2,3,4];\nlet pares = 0;\n// cuenta\n",
+      "hints": [
+        "% 2"
+      ],
+      "solution": "let nums = [1,2,3,4];\nlet pares = 0;\nfor (let i = 0; i < nums.length; i++) {\n  if (nums[i] % 2 === 0) { pares = pares + 1; }\n}\nconsole.log(pares);",
+      "tests": [
+        {
+          "name": "2",
+          "type": "output",
+          "expected": "2",
+          "hint": "2"
+        }
+      ]
+    },
+    {
+      "id": "alg-30",
+      "module": "Módulo 6 · Arrays",
+      "title": "Suma de lista",
+      "sub": "Acumulador.",
+      "xp": 25,
+      "content": "<h3>Sumar</h3>",
+      "task": "Suma [5,10,15] y muestra 30.",
+      "starter": "let nums = [5,10,15];\nlet suma = 0;\n// suma\n",
+      "hints": [
+        "suma"
+      ],
+      "solution": "let nums = [5,10,15];\nlet suma = 0;\nfor (let i = 0; i < nums.length; i++) {\n  suma = suma + nums[i];\n}\nconsole.log(suma);",
+      "tests": [
+        {
+          "name": "30",
+          "type": "output",
+          "expected": "30",
+          "hint": "30"
         }
       ]
     }

@@ -1,387 +1,605 @@
-﻿(() => {
-  'use strict';
-
+﻿
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
   const TRACKS = window.OXYLAB_TRACKS || [];
-  const LESSONS_BY_TRACK = window.OXYLAB_LESSONS || { js: [] };
-  const STORE_KEY = 'oxylab_v2';
+  const LESSONS = window.OXYLAB_LESSONS || {};
+  const STORE_KEY = "oxylab_v2";
 
-  const $ = (id) => document.getElementById(id);
+  const defaultState = () => ({
+    name: "", goal: 50, theme: "dark", track: "js", lessonIndex: 0,
+    completed: {}, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDate: null,
+    onboarded: false
+  });
+  const load = () => { try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; } catch { return defaultState(); } };
+  const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  let state = load();
+
+  const todayStr = () => new Date().toISOString().slice(0,10);
+  const ensureDaily = () => {
+    const t = todayStr();
+    if (state.dailyDate !== t) { state.dailyDate = t; state.dailyXp = 0; }
+    // streak check (if missed yesterday, keep streak but don't auto-increment; handled on completion)
+    if (state.lastDay) {
+      const diff = Math.floor((new Date(t) - new Date(state.lastDay)) / 86400000);
+      if (diff > 1) { state.streak = 0; }
+    }
+  };
+  ensureDaily();
+
   const ui = {
-    pathList: $('pathList'), lessonEyebrow: $('lessonEyebrow'), lessonTitle: $('lessonTitle'),
-    lessonSub: $('lessonSub'), lessonContent: $('lessonContent'), taskText: $('taskText'),
-    lessonXp: $('lessonXp'), editor: $('editor'), lineNums: $('lineNums'),
-    consoleOut: $('consoleOut'), testsOut: $('testsOut'), feedback: $('feedback'),
-    btnRun: $('btnRun'), btnCheck: $('btnCheck'), btnResetCode: $('btnResetCode'),
-    btnClearConsole: $('btnClearConsole'), btnReset: $('btnReset'), testBadge: $('testBadge'),
-    hint1: $('hint1'), hint2: $('hint2'), hint2Box: $('hint2Box'), solutionBox: $('solutionBox'),
-    solutionCode: $('solutionCode'), showHint2: $('showHint2'), showSolution: $('showSolution'),
-    xpText: $('xpText'), xpBar: $('xpBar'), levelNum: $('levelNum'), levelTitle: $('levelTitle'),
-    streakNum: $('streakNum'), streakTop: $('streakTop'), doneNum: $('doneNum'), goalNum: $('goalNum'),
-    avatar: $('avatar'), profileName: $('profileName'), toast: $('toast')
+    app: $("#app"), onboarding: $("#onboarding"), obName: $("#obName"), obGoal: $("#obGoal"), obTrack: $("#obTrack"), obStart: $("#obStart"),
+    trackTitle: $("#trackTitle"), trackDesc: $("#trackDesc"), trackBadge: $("#trackBadge"), trackSelect: $("#trackSelect"),
+    progressFill: $("#progressFill"), progressText: $("#progressText"), moduleProgress: $("#moduleProgress"), pathList: $("#pathList"),
+    lessonEyebrow: $("#lessonEyebrow"), lessonTitle: $("#lessonTitle"), lessonSub: $("#lessonSub"), lessonContent: $("#lessonContent"),
+    lessonXp: $("#lessonXp"), lessonLang: $("#lessonLang"), fileName: $("#fileName"), editor: $("#editor"),
+    consoleOut: $("#consoleOut"), testsList: $("#testsList"), testBadge: $("#testBadge"), feedback: $("#feedback"),
+    btnRun: $("#btnRun"), btnReset: $("#btnReset"), btnNext: $("#btnNext"), btnSolution: $("#btnSolution"), btnClear: $("#btnClear"), btnFormat: $("#btnFormat"),
+    xpCount: $("#xpCount"), streakCount: $("#streakCount"), avatarBtn: $("#avatarBtn"), avatarLetter: $("#avatarLetter"),
+    taskText: $("#taskText"), mascotText: $("#mascotText"), mascotCard: $("#mascotCard"),
+    lineNums: $("#lineNums"), codeHighlight: $("#codeHighlight"), autocomplete: $("#autocomplete"),
+    btnTheme: $("#btnTheme"), btnInstall: $("#btnInstall"),
+    routesGrid: $("#routesGrid"), dailyFill: $("#dailyFill"), dailyText: $("#dailyText"), dailyStatus: $("#dailyStatus"), dailyDesc: $("#dailyDesc"),
+    btnDaily: $("#btnDaily"), btnRandom: $("#btnRandom"), streakBig: $("#streakBig"),
+    profileName: $("#profileName"), profileXp: $("#profileXp"), profileLevel: $("#profileLevel"), profileDone: $("#profileDone"), profileStreak: $("#profileStreak"),
+    achievements: $("#achievements"), setName: $("#setName"), setGoal: $("#setGoal"), btnSaveSettings: $("#btnSaveSettings"),
+    bottomNav: $("#bottomNav"), confetti: $("#confetti")
   };
 
-  const levelTitles = ['Iniciando', 'Explorador', 'Practicante', 'Constructor', 'Constante', 'Pro'];
+  const trackById = (id) => TRACKS.find(t => t.id === id) || TRACKS[0];
+  const getLessons = (id) => LESSONS[id] || [];
+  const currentLesson = () => getLessons(state.track)[state.lessonIndex];
+  const isDone = (id) => !!state.completed[id];
+  const totalDone = () => Object.keys(state.completed).length;
+  const escapeHtml = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-  function defaultState() {
-    const track = window.OXYLAB_DEFAULT_TRACK || (TRACKS[0]?.id || 'js');
-    const lessons = LESSONS_BY_TRACK[track] || [];
-    return { name: 'Estudiante', xp: 0, done: {}, current: lessons[0]?.id || null, track,
-      streak: 0, lastDay: null, todayDone: 0, todayDate: null, codeByLesson: {} };
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme === "light" ? "light" : "dark");
+    ui.btnTheme.textContent = state.theme === "light" ? "?" : "?";
   }
 
-  function load() {
-    try { const raw = localStorage.getItem(STORE_KEY); if (!raw) return defaultState(); return Object.assign(defaultState(), JSON.parse(raw)); }
-    catch { return defaultState(); }
-  }
-  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-
-  let state = load();
-  let lastRun = { output: '', code: '', passed: false, results: [] };
-
-  function todayStr() { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-  function ensureDay() {
-    const t=todayStr();
-    if (state.todayDate !== t) {
-      if (state.lastDay) { const diff=Math.round((new Date(t+'T00:00:00')-new Date(state.lastDay+'T00:00:00'))/86400000); if (diff>1) state.streak=0; }
-      state.todayDate=t; state.todayDone=0; save();
-    }
-  }
-  function markActivity() {
-    ensureDay(); const t=todayStr();
-    if (state.lastDay !== t) {
-      const prev = state.lastDay ? new Date(state.lastDay+'T00:00:00') : null;
-      const now = new Date(t+'T00:00:00');
-      const diff = prev ? Math.round((now-prev)/86400000) : null;
-      state.streak = (diff===1) ? (state.streak+1) : 1;
-      state.lastDay = t; save();
-    }
+  function showApp() {
+    ui.onboarding.classList.add("hidden");
+    ui.app.style.display = "";
+    ui.bottomNav.style.display = "";
+    applyTheme();
+    renderAll();
   }
 
-  function levelFromXp(xp){ const level=Math.floor(xp/100)+1; return {level, cur: xp%100, max:100, title: levelTitles[Math.min(levelTitles.length-1, level-1)]}; }
-  function toast(msg){ ui.toast.textContent=msg; ui.toast.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>ui.toast.classList.remove('show'),2400); }
-  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-  function currentLessons(){ return LESSONS_BY_TRACK[state.track] || LESSONS_BY_TRACK['js'] || []; }
-  function getLesson(id){ return currentLessons().find(l=>l.id===id) || currentLessons()[0]; }
-  function currentLesson(){ return getLesson(state.current); }
-  function lessonIndex(id){ return currentLessons().findIndex(l=>l.id===id); }
-  function currentTrack(){ return TRACKS.find(t=>t.id===state.track) || TRACKS[0]; }
-
-  function renderProfile(){
-    ensureDay();
-    const info=levelFromXp(state.xp);
-    ui.xpText.textContent = info.cur+' / '+info.max;
-    ui.xpBar.style.width = info.cur+'%';
-    ui.levelNum.textContent = info.level;
-    ui.levelTitle.textContent = info.title;
-    ui.streakNum.textContent = state.streak;
-    ui.streakTop.textContent = state.streak + (state.streak===1?' día':' días');
-    ui.doneNum.textContent = Object.keys(state.done).length;
-    ui.goalNum.textContent = Math.min(state.todayDone,3) + '/3';
-    ui.profileName.textContent = state.name;
-    ui.avatar.textContent = (state.name||'E').trim().charAt(0).toUpperCase();
-  }
-
-  function renderTracks(){
-    let wrap = document.getElementById('trackTabs');
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.id = 'trackTabs';
-      wrap.className = 'track-tabs';
-      const sideTitle = document.querySelector('.side-title');
-      if (sideTitle) { sideTitle.textContent = 'Rutas de aprendizaje'; sideTitle.insertAdjacentElement('afterend', wrap); }
-    }
-    wrap.innerHTML = '';
-    TRACKS.forEach(t => {
-      const b = document.createElement('button');
-      b.className = 'track-tab' + (t.id===state.track ? ' active' : '');
-      b.innerHTML = `<span class="tt-icon" style="background:${t.color}22;color:${t.color};border-color:${t.color}55">${t.icon}</span><span class="tt-name">${t.name}</span>`;
-      b.title = t.desc;
-      b.addEventListener('click', () => {
-        state.track = t.id;
-        const ls = currentLessons();
-        state.current = ls[0]?.id || null;
-        save(); render();
-      });
-      wrap.appendChild(b);
+  function setupOnboarding() {
+    ui.obTrack.innerHTML = TRACKS.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+    ui.obGoal.addEventListener("click", (e) => {
+      const b = e.target.closest(".choice"); if(!b) return;
+      $$("#obGoal .choice").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+      state.goal = Number(b.dataset.goal);
+    });
+    ui.obStart.addEventListener("click", () => {
+      state.name = ui.obName.value.trim() || "Explorador";
+      state.track = ui.obTrack.value || "js";
+      state.onboarded = true;
+      ensureDaily(); save(); showApp();
     });
   }
 
-  function renderPath(){
-    ui.pathList.innerHTML = '';
-    const lessons = currentLessons();
-    lessons.forEach((l,i) => {
-      const item = document.createElement('div');
-      const done = !!state.done[l.id];
-      const active = l.id === state.current;
-      item.className = 'path-item' + (active?' active':'') + (done?' done':'');
-      item.innerHTML = `<div class="pi-num">${done?'✓':(i+1)}</div><div><div class="pi-title">${escapeHtml(l.title)}</div><div class="pi-meta">+${l.xp} XP</div></div>`;
-      item.addEventListener('click', () => { state.current=l.id; save(); render(); });
-      ui.pathList.appendChild(item);
+  function setMascot(mood, text) {
+    ui.mascotCard.classList.remove("mood-happy","mood-sad");
+    if (mood==="happy") ui.mascotCard.classList.add("mood-happy");
+    if (mood==="sad") ui.mascotCard.classList.add("mood-sad");
+    ui.mascotText.textContent = text;
+  }
+
+  // ---------- RENDER ----------
+  function renderTrackTabs() {
+    ui.trackSelect.innerHTML = TRACKS.map(t => `<option value="${t.id}" ${t.id===state.track?"selected":""}>${t.name}</option>`).join("");
+  }
+
+  function renderTrack() {
+    const tr = trackById(state.track);
+    const lessons = getLessons(state.track);
+    const done = lessons.filter(l => isDone(l.id)).length;
+    ui.trackTitle.textContent = tr.name;
+    ui.trackDesc.textContent = tr.desc || "Aprende paso a paso.";
+    ui.trackBadge.textContent = tr.icon;
+    ui.trackBadge.style.color = tr.color;
+    ui.trackBadge.style.borderColor = tr.color + "55";
+    ui.trackBadge.style.background = tr.color + "18";
+    ui.progressText.textContent = `${done}/${lessons.length}`;
+    ui.progressFill.style.width = lessons.length ? (done/lessons.length*100)+"%" : "0%";
+    renderModuleProgress(tr, lessons);
+  }
+
+  function renderModuleProgress(tr, lessons) {
+    const mods = [];
+    lessons.forEach(l => { if(!mods.includes(l.module)) mods.push(l.module); });
+    ui.moduleProgress.innerHTML = mods.map(m => {
+      const ls = lessons.filter(l=>l.module===m);
+      const d = ls.filter(l=>isDone(l.id)).length;
+      const pct = ls.length ? Math.round(d/ls.length*100) : 0;
+      return `<div class="mod-prog-row"><span style="min-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.replace(/M?dulo \d+ ? /,'')}</span><div class="bar"><i style="width:${pct}%;background:linear-gradient(90deg,${tr.color},${tr.color}aa)"></i></div><span>${d}/${ls.length}</span></div>`;
+    }).join("");
+  }
+
+  function renderPath() {
+    const lessons = getLessons(state.track);
+    ui.pathList.innerHTML = lessons.map((l, i) => {
+      const done = isDone(l.id);
+      const active = i === state.lessonIndex;
+      const locked = i > 0 && !isDone(lessons[i-1].id) && !done && !active;
+      const cls = ["path-node", done?"done":"", active?"active":"", locked?"locked":""].filter(Boolean).join(" ");
+      const icon = done ? "?" : (locked ? "?" : (i+1));
+      return `<div class="${cls}" data-idx="${i}" role="button" tabindex="0" aria-label="Lecci?n ${i+1}: ${l.title}">
+        <div class="node-dot">${icon}</div>
+        <div class="node-info"><div class="node-title">${i+1}. ${l.title}</div><div class="node-sub">${l.module}</div></div>
+      </div>`;
+    }).join("");
+    ui.pathList.querySelectorAll(".path-node").forEach(el => {
+      el.addEventListener("click", () => { state.lessonIndex = Number(el.dataset.idx); save(); renderLesson(); renderPath(); });
+      el.addEventListener("keydown", (e) => { if(e.key==="Enter") el.click(); });
     });
   }
 
-  function renderLesson(){
-    const l = currentLesson(); if (!l) return;
-    const tr = currentTrack();
-    ui.lessonEyebrow.textContent = ((tr?.name||'') + ' · ' + (l.module||'')).toUpperCase();
+  function renderLesson() {
+    const tr = trackById(state.track);
+    const l = currentLesson();
+    if (!l) return;
+    ui.lessonEyebrow.textContent = `${tr.name} ? ${l.module}`.toUpperCase();
     ui.lessonTitle.textContent = l.title;
-    ui.lessonSub.textContent = l.sub || '';
-    ui.lessonContent.innerHTML = l.content + (l.flowchart ? `<div class="flowchart-box"><div class="flowchart-title">Diagrama de flujo</div>${l.flowchart}</div>` : '');
+    ui.lessonSub.textContent = l.sub || "";
+    ui.lessonContent.innerHTML = l.content + (l.flowchart ? `<div class="flowchart-box"><div class="flowchart-title">Diagrama de flujo</div>${l.flowchart}</div>` : "");
+    ui.lessonXp.textContent = `+${l.xp} XP`;
+    ui.lessonLang.textContent = tr.name;
     ui.taskText.innerHTML = l.task;
-    ui.lessonXp.textContent = '+'+l.xp+' XP';
-    const fileTab = document.querySelector('.file-tab');
-    const fileNames = { js:'main.js', ts:'main.ts', py:'main.py', java:'Main.java', csharp:'Program.cs', go:'main.go', php:'index.php', ruby:'main.rb', git:'terminal' };
-    if (fileTab) fileTab.innerHTML = `<span class="dot"></span>${fileNames[state.track] || 'main.txt'}`;
-
-    const saved = state.codeByLesson[l.id];
-    ui.editor.value = (saved != null ? saved : (l.starter||''));
-    syncLineNums();
-
-    ui.hint1.textContent = l.hints?.[0] || 'Lee el enunciado con calma.';
-    ui.hint2.textContent = l.hints?.[1] || 'Divide el problema en pasos.';
-    ui.solutionCode.textContent = l.solution || '';
-    ui.hint2.classList.add('blurred'); ui.solutionCode.classList.add('blurred');
-    ui.hint2Box.classList.add('locked'); ui.solutionBox.classList.add('locked');
-    ui.showHint2.style.display=''; ui.showSolution.style.display='';
-
-    ui.consoleOut.textContent = l.mode==='terminal' ? 'Escribe el comando y pulsa Ejecutar.' : 'Ejecuta tu código para ver la salida aquí.';
-    ui.consoleOut.style.color='';
-    ui.testsOut.innerHTML = '<div class="muted tiny">Ejecuta o comprueba para ver los tests.</div>';
-    ui.testBadge.textContent = '0/'+(l.tests?.length||0);
-    ui.feedback.textContent=''; ui.feedback.className='feedback';
-    lastRun = { output:'', code:'', passed:false, results:[] };
-    setPtab('learn'); setCtab('console');
+    ui.fileName.textContent = fileNameFor(tr.id);
+    ui.editor.value = l.starter || "";
+    ui.consoleOut.textContent = "// La salida aparecer? aqu?\n";
+    ui.consoleOut.className = "console-out";
+    ui.feedback.className = "feedback hidden";
+    ui.feedback.textContent = "";
+    ui.btnNext.classList.add("hidden");
+    ui.testsList.innerHTML = l.tests.map(t => `<div class="test-item"><span class="test-icon">?</span><span>${t.name}</span></div>`).join("");
+    ui.testBadge.textContent = `0/${l.tests.length}`;
+    setMascot("neutral", l.hint || "Lee la instrucci?n y escribe el c?digo paso a paso.");
+    ui.editorHint.innerHTML = hintFor(tr.id);
+    renderAutocomplete(tr.id);
+    syncEditor();
   }
 
-  function render(){ renderProfile(); renderTracks(); renderPath(); renderLesson(); }
-  function syncLineNums(){ const lines=ui.editor.value.split('\n').length; let out=''; for(let i=1;i<=lines;i++) out+=i+'\n'; ui.lineNums.textContent=out; }
-
-  function runCode(code, lesson){
-    // terminal mode: treat the code as the command/output itself
-    if (lesson.mode === 'terminal') {
-      const cmd = code.split('\n').map(l=>l.trim()).filter(l=>l && !l.startsWith('#') && !l.startsWith('//')).join('\n').trim();
-      return { ok:true, output: cmd, error:null };
-    }
-    // python-lite simulation for basic print cases (simple MVP)
-    if (state.track === 'py') {
-      return runPythonLite(code);
-    }
-    // TypeScript: strip simple type annotations then run as JS
-    if (state.track === 'ts') {
-      const stripped = code
-        .replace(/:\s*number\b/g,'')
-        .replace(/:\s*string\b/g,'')
-        .replace(/:\s*boolean\b/g,'')
-        .replace(/:\s*any\b/g,'');
-      return runJS(stripped);
-    }
-    // Simulated languages (Java/C#/Go/PHP/Ruby): extract print output
-    if (lesson.mode && lesson.mode.startsWith('sim-')) {
-      return runSimulated(code, lesson.mode);
-    }
-    // JS
-    return runJS(code);
+  function fileNameFor(id) { return ({js:"main.js", py:"main.py", ts:"main.ts", java:"Main.java", csharp:"Program.cs", go:"main.go", php:"index.php", ruby:"main.rb", git:"terminal.sh", alg:"algoritmo.js"})[id] || "main.txt"; }
+  function hintFor(id) {
+    const m = {js:"Usa <code>console.log()</code> para mostrar en consola.", py:"Usa <code>print()</code> para mostrar en consola.", ts:"Declara tipos y usa <code>console.log()</code>.", java:"Usa <code>System.out.println()</code>.", csharp:"Usa <code>Console.WriteLine()</code>.", go:"Usa <code>fmt.Println()</code>.", php:"Usa <code>echo</code>.", ruby:"Usa <code>puts</code>.", git:"Escribe el comando Git exacto.", alg:"Piensa en pasos: entrada ? proceso ? salida."};
+    return "Tip: " + (m[id] || "Sigue la instrucci?n.");
   }
 
-  function runJS(code){
-    const logs=[]; const fakeConsole={log:(...a)=>logs.push(a.map(formatVal).join(' ')), error:(...a)=>logs.push(a.map(formatVal).join(' ')), warn:(...a)=>logs.push(a.map(formatVal).join(' '))};
-    function formatVal(v){ if(typeof v==='string') return v; if(typeof v==='object'){ try{return JSON.stringify(v);}catch{return String(v);} } return String(v); }
-    try { const fn=new Function('console','"use strict";\n'+code); fn(fakeConsole); return {ok:true, output:logs.join('\n'), error:null}; }
-    catch(e){ return {ok:false, output:logs.join('\n'), error:e.message||String(e)}; }
+  function renderStats() {
+    ui.xpCount.textContent = state.xp;
+    ui.streakCount.textContent = state.streak;
+    ui.streakBig.textContent = state.streak;
+    const name = state.name || "O";
+    ui.avatarLetter.textContent = name.trim().charAt(0).toUpperCase() || "O";
+    // daily
+    const pct = Math.min(100, (state.dailyXp / (state.goal||50)) * 100);
+    ui.dailyFill.style.width = pct + "%";
+    ui.dailyText.textContent = `${state.dailyXp} / ${state.goal||50} XP`;
+    ui.dailyStatus.textContent = state.dailyXp >= (state.goal||50) ? "¡Completada!" : "En progreso";
+    ui.dailyDesc.textContent = state.dailyXp >= (state.goal||50) ? "Meta cumplida hoy. ¡Sigue practicando!" : "Completa lecciones para ganar XP y mantener tu racha.";
   }
 
-  function runSimulated(code, mode){
+  function renderRoutes() {
+    ui.routesGrid.innerHTML = TRACKS.map(t => {
+      const lessons = getLessons(t.id);
+      const done = lessons.filter(l=>isDone(l.id)).length;
+      return `<div class="route-card" data-track="${t.id}">
+        <div class="rc-top"><div class="rc-icon" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55">${t.icon}</div>
+        <div><h3>${t.name}</h3><p>${t.desc||""}</p></div></div>
+        <div class="progress-label"><span>${done}/${lessons.length} lecciones</span><span>${lessons.length?Math.round(done/lessons.length*100):0}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${lessons.length?done/lessons.length*100:0}%;background:linear-gradient(90deg,${t.color},${t.color}cc)"></div></div>
+      </div>`;
+    }).join("");
+    ui.routesGrid.querySelectorAll(".route-card").forEach(c => c.addEventListener("click", () => {
+      state.track = c.dataset.track; state.lessonIndex = 0; save(); renderAll(); switchView("learn");
+    }));
+  }
+
+  function renderProfile() {
+    ui.profileName.textContent = state.name || "Tu perfil";
+    ui.profileXp.textContent = state.xp;
+    ui.profileLevel.textContent = Math.floor(state.xp/100)+1;
+    ui.profileDone.textContent = totalDone();
+    ui.profileStreak.textContent = state.streak;
+    ui.setName.value = state.name || "";
+    ui.setGoal.value = String(state.goal||50);
+    const achs = [
+      {id:"a1", name:"Primer paso", ok: totalDone()>=1},
+      {id:"a5", name:"5 lecciones", ok: totalDone()>=5},
+      {id:"a20", name:"20 lecciones", ok: totalDone()>=20},
+      {id:"a50", name:"50 lecciones", ok: totalDone()>=50},
+      {id:"xp100", name:"100 XP", ok: state.xp>=100},
+      {id:"xp500", name:"500 XP", ok: state.xp>=500},
+      {id:"streak3", name:"Racha 3 d?as", ok: state.streak>=3},
+      {id:"alltrack", name:"Ruta completa", ok: TRACKS.some(t=>getLessons(t.id).length>0 && getLessons(t.id).every(l=>isDone(l.id)))}
+    ];
+    ui.achievements.innerHTML = achs.map(a=>`<div class="ach ${a.ok?"unlocked":""}">${a.ok?"??":"??"} ${a.name}</div>`).join("");
+  }
+
+  function renderAll() { renderTrackTabs(); renderTrack(); renderPath(); renderLesson(); renderStats(); renderRoutes(); renderProfile(); }
+
+
+  // ---------- EDITOR ----------
+  function syncEditor() {
+    const code = ui.editor.value;
+    const lines = code.split("\n").length;
+    ui.lineNums.innerHTML = Array.from({length:lines}, (_,i)=>i+1).join("<br>");
+    ui.codeHighlight.innerHTML = highlight(code, state.track) + "\n";
+    ui.lineNums.scrollTop = ui.editor.scrollTop;
+    ui.codeHighlight.scrollTop = ui.editor.scrollTop;
+    ui.codeHighlight.scrollLeft = ui.editor.scrollLeft;
+  }
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function highlight(code, track) {
+    // simple tokenizer
+    let s = esc(code);
+    // comments
+    if (track === 'py' || track === 'git' || track === 'ruby') {
+      s = s.replace(/(#.*)$/gm, '<span class="tok-com">$1</span>');
+    } else {
+      s = s.replace(/(\/\/.*)$/gm, '<span class="tok-com">$1</span>');
+    }
+    // strings
+    s = s.replace(/(&quot;(?:(?!&quot;).)*&quot;|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="tok-str">$1</span>');
+    // numbers
+    s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+    // keywords
+    const kw = {
+      js:/\b(const|let|var|function|return|if|else|for|while|true|false|console|log)\b/g,
+      ts:/\b(const|let|var|function|return|if|else|for|while|true|false|console|log|string|number|boolean|type|interface)\b/g,
+      py:/\b(def|return|if|else|elif|for|while|in|print|True|False|None|import|from|const)\b/g,
+      java:/\b(public|class|static|void|int|String|double|boolean|new|return|if|else|for|while|final|System|out|println)\b/g,
+      csharp:/\b(using|class|static|void|int|string|double|bool|new|return|if|else|for|while|const|Console|WriteLine)\b/g,
+      go:/\b(package|import|func|main|var|const|return|if|else|for|fmt|Println)\b/g,
+      php:/\b(echo|if|else|for|while|function|return|const)\b/g,
+      ruby:/\b(def|end|if|else|elsif|puts|return|true|false|do)\b/g,
+      git:/\b(git|echo|cd|ls|mkdir)\b/g,
+      alg:/\b(const|let|var|function|return|if|else|for|while|true|false|console|log)\b/g
+    };
+    const re = kw[track] || kw.js;
+    s = s.replace(re, '<span class="tok-kw">$1</span>');
+    return s;
+  }
+
+  function renderAutocomplete(track) {
+    const items = {
+      js:["console.log()","let ","const ","function ","if () {}","for () {}"],
+      ts:["console.log()","let nombre: string = ","const ","function ","if () {}"],
+      py:["print()","def ","if ","for ","while "],
+      java:["System.out.println();","String ","int ","final ","if () {}"],
+      csharp:["Console.WriteLine();","string ","int ","const ","if () {}"],
+      go:['fmt.Println()'," := ","const ","func ","if  {}"],
+      php:["echo ","$nombre = ","const ","if () {}"],
+      ruby:["puts ","def ","end","if "],
+      git:["git init","git status","git add .","git commit -m \"\"","git push"],
+      alg:["console.log()","let ","const ","if () {}","for () {}"]
+    };
+    ui.autocomplete.innerHTML = (items[track]||[]).map(t=>`<button class="ac-item" data-ins="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
+    ui.autocomplete.querySelectorAll(".ac-item").forEach(b=>b.addEventListener("click",()=>{
+      insertAtCursor(b.dataset.ins);
+      ui.editor.focus();
+    }));
+  }
+  function insertAtCursor(text) {
+    const e = ui.editor;
+    const start = e.selectionStart, end = e.selectionEnd;
+    e.value = e.value.slice(0,start) + text + e.value.slice(end);
+    e.selectionStart = e.selectionEnd = start + text.length;
+    syncEditor();
+  }
+
+  function formatCode() {
+    // basic formatter
+    let code = ui.editor.value;
+    code = code.replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n');
+    // simple indent for braces
+    if (["js","ts","java","csharp","go","alg"].includes(state.track)) {
+      const lines = code.split('\n'); let indent=0; const out=[];
+      for (let raw of lines) {
+        let line = raw.trim();
+        if (line.startsWith('}')) indent = Math.max(0, indent-1);
+        out.push('  '.repeat(indent) + line);
+        if (line.endsWith('{')) indent++;
+      }
+      code = out.join('\n');
+    }
+    ui.editor.value = code.trim() + "\n";
+    syncEditor();
+  }
+
+  // ---------- RUNNERS (from previous version, extended) ----------
+  const runners = {
+    js: runJS, alg: runJS, ts: runTS, py: runPython, git: runGit, java: runJavaLike, csharp: runCSharpLike, go: runGoLike, php: runPHPLike, ruby: runRubyLike
+  };
+
+  function normalize(s) { return String(s).replace(/\r\n/g,"\n").replace(/\s+$/gm,"").trim(); }
+
+  function runJS(code) {
+    const logs = []; const orig = console.log;
+    console.log = (...args) => logs.push(args.map(a => typeof a==="object"?JSON.stringify(a):String(a)).join(" "));
+    try { const fn = new Function(code); const r = fn(); if (r !== undefined && logs.length===0) logs.push(String(r)); return {ok:true,out:logs.join("\n")}; }
+    catch(e){ return {ok:false,out:(logs.join("\n")+(logs.length?"\n":""))+"Error: "+e.message}; }
+    finally{ console.log = orig; }
+  }
+
+  function runTS(code) {
+    let js = code
+      .replace(/:\s*(string|number|boolean|any|void|unknown|never)\b(\[\])?/g,'')
+      .replace(/\b(interface|type)\s+[A-Za-z_][A-Za-z0-9_]*\s*=?\s*\{[\s\S]*?\}\s*;?/g,'')
+      .replace(/export\s+/g,'').replace(/import\s+.*?;\s*/g,'');
+    return runJS(js);
+  }
+
+  function runPython(code) {
+    const lines = code.replace(/\r\n/g,"\n").split("\n");
+    const env = {}; const out = [];
+    const evalExpr = (expr) => {
+      expr = expr.trim();
+      let m;
+      if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) return expr.slice(1,-1);
+      if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
+      if (expr === 'True') return true; if (expr === 'False') return false;
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(expr)) { if (!(expr in env)) throw new Error("NameError: nombre '"+expr+"' no definido"); return env[expr]; }
+      if (m = expr.match(/^str\((.+)\)$/)) return String(evalExpr(m[1]));
+      if (m = expr.match(/^(.+)\s*\+\s*(.+)$/)) { const a=evalExpr(m[1]), b=evalExpr(m[2]); return (typeof a==="string"||typeof b==="string") ? String(a)+String(b) : a+b; }
+      if (m = expr.match(/^(.+)\s*-\s*(.+)$/)) return Number(evalExpr(m[1])) - Number(evalExpr(m[2]));
+      if (m = expr.match(/^(.+)\s*\*\s*(.+)$/)) return Number(evalExpr(m[1])) * Number(evalExpr(m[2]));
+      if (m = expr.match(/^(.+)\s*\/\s*(.+)$/)) return Number(evalExpr(m[1])) / Number(evalExpr(m[2]));
+      if (m = expr.match(/^(.+)\s*==\s*(.+)$/)) return evalExpr(m[1]) === evalExpr(m[2]);
+      throw new Error("Expresi?n no soportada: " + expr);
+    };
     try {
-      const logs=[];
-      const lines = code.replace(/\r\n/g,'\n').split('\n');
-      // very small variable env for simple cases
-      const env = {};
-      const evalSimple = (expr) => {
-        expr = expr.trim().replace(/;$/,'');
-        // PHP concatenation with .
-        if (expr.includes(' . ')) {
-          return expr.split(' . ').map(p=>String(evalSimple(p.trim()))).join('');
-        }
-        // Ruby to_s
-        let m;
-        if (m = expr.match(/^(.+)\.to_s$/)) return String(evalSimple(m[1]));
-        if ((expr.startsWith('"') && expr.endsWith('"'))) return expr.slice(1,-1).replace(/\\n/g,'\n').replace(/\\t/g,'\t');
-        if ((expr.startsWith("'") && expr.endsWith("'"))) return expr.slice(1,-1).replace(/\\n/g,'\n').replace(/\\t/g,'\t');
-        if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
-        // PHP variable $name
-        if (m = expr.match(/^\$([A-Za-z_][A-Za-z0-9_]*)$/)) { const k=m[1]; if(k in env) return env[k]; throw new Error('Variable no definida: $'+k); }
-        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(expr)) { if(expr in env) return env[expr]; throw new Error('Variable no definida: '+expr); }
-        if (m = expr.match(/^(.+)\s*\*\s*(.+)$/)) return Number(evalSimple(m[1])) * Number(evalSimple(m[2]));
-        if (m = expr.match(/^(.+)\s*\+\s*(.+)$/)) { const a=evalSimple(m[1]), b=evalSimple(m[2]); return (typeof a==='string'||typeof b==='string')? String(a)+String(b):a+b; }
-        if (m = expr.match(/^(.+)\s*-\s*(.+)$/)) return Number(evalSimple(m[1])) - Number(evalSimple(m[2]));
-        return expr;
-      };
-      for (let raw of lines){
+      for (let raw of lines) {
         const line = raw.trim();
-        if (!line || line.startsWith('//') || line.startsWith('#') || line.startsWith('/*') || line.startsWith('*')) continue;
+        if (!line || line.startsWith('#')) continue;
         let m;
-        // Java
-        if (m = line.match(/^System\.out\.println\((.+)\)\s*;?$/)) { logs.push(String(evalSimple(m[1]))); continue; }
-        // C#
-        if (m = line.match(/^Console\.WriteLine\((.+)\)\s*;?$/)) { logs.push(String(evalSimple(m[1]))); continue; }
-        // Go
-        if (m = line.match(/^fmt\.Println\((.+)\)\s*$/)) { logs.push(String(evalSimple(m[1]))); continue; }
-        // PHP
-        if (m = line.match(/^echo\s+(.+?)\s*;?$/)) { logs.push(String(evalSimple(m[1]))); continue; }
-        // Ruby
-        if (m = line.match(/^puts\s+(.+)$/)) { logs.push(String(evalSimple(m[1]))); continue; }
-        // variable assignments (simple)
-        // Java: final/String/int...
-        if (m = line.match(/^(?:final\s+)?(?:String|int|double|float|boolean|var)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        // C#
-        if (m = line.match(/^(?:const\s+)?(?:string|int|double|float|bool|var)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        // Go const/var/:=
-        if (m = line.match(/^const\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:[A-Za-z_][A-Za-z0-9_]*)?\s*=\s*(.+)$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        if (m = line.match(/^(?:var\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*(.+)$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        // PHP define("NAME", value); or const NAME = value; or $var =
-        if (m = line.match(/^define\(\s*["']([A-Za-z_][A-Za-z0-9_]*)["']\s*,\s*(.+)\)\s*;$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        if (m = line.match(/^const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        if (m = line.match(/^\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        // Ruby/Go/fallback var =
-        if (m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/)) { env[m[1]] = evalSimple(m[2]); continue; }
-        // ignore structural lines
-        if (/^(public class|class |static void|func |package |import |using |<\?php|\{|\}|}$)/.test(line)) continue;
+        if (m = line.match(/^print\((.*)\)$/)) { const inner=m[1].trim(); out.push(inner===""?"":String(evalExpr(inner))); continue; }
+        if (m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/)) { env[m[1]] = evalExpr(m[2]); continue; }
+        throw new Error("L?nea no soportada: " + line);
       }
-      return {ok:true, output: logs.join('\n'), error:null};
-    } catch(e){ return {ok:false, output:'', error: e.message||String(e)}; }
+      return {ok:true,out:out.join("\n")};
+    } catch(e){ return {ok:false,out:(out.join("\n")+(out.length?"\n":""))+"Error: "+e.message}; }
   }
 
-  function runPythonLite(code){
-    // very small Python-to-JS shim for basic lessons (print, variables, if/else, numbers/strings)
+  function runGit(code) {
+    const raw = code.replace(/\r\n/g,"\n");
+    const lines = raw.split("\n").map(l=>l.trim()).filter(l=>l && !l.startsWith("#"));
+    if (lines.length===0) return {ok:false,out:"Escribe un comando."};
+    const responses = [];
+    for (const line of lines) {
+      if (line === "git init") responses.push("Initialized empty Git repository in /project/.git/");
+      else if (line === "git status") responses.push("On branch main\nnothing to commit, working tree clean");
+      else if (line.startsWith("git add")) responses.push("Cambios agregados al ?rea de preparaci?n.");
+      else if (line.startsWith("git commit")) { const m=line.match(/-m\s+["'](.+)["']/); responses.push(`[main ${(Math.random().toString(16).slice(2,9))}] ${m?m[1]:"mensaje"}\n 1 file changed`); }
+      else if (line.startsWith("git branch")) responses.push(line==="git branch"?"* main":"Rama creada.");
+      else if (line.startsWith("git checkout") || line.startsWith("git switch")) responses.push("Cambiado de rama.");
+      else if (line.startsWith("git merge")) responses.push("Merge completado.");
+      else if (line.startsWith("git log")) responses.push("commit a1b2c3d (HEAD -> main)\nAuthor: T? <tu@email.com>\n\n    Primer commit");
+      else if (line.startsWith("git remote add")) responses.push("Remoto agregado.");
+      else if (line.startsWith("git push")) responses.push("Cambios enviados al remoto.");
+      else if (line.startsWith("git pull")) responses.push("Ya est?s actualizado.");
+      else if (line.startsWith("git clone")) responses.push("Repositorio clonado.");
+      else if (line.startsWith("echo ")) responses.push(line.replace(/^echo\s+/, '').replace(/^"|"$/g,'').replace(/^'|'$/g,''));
+      else if (line.startsWith("mkdir ")) responses.push("");
+      else responses.push("Comando simulado: " + line);
+    }
+    const lesson = currentLesson();
+    const expected = (lesson.tests.find(t=>t.type==="output")?.expected || "").trim();
+    const out = responses.filter(x=>x!=="").join("\n");
+    if (expected && normalize(out) === normalize(expected)) return {ok:true,out};
+    if (expected && normalize(lines.join("\n")) === normalize(expected)) return {ok:true,out:lines.join("\n")};
+    return {ok:true,out: out || "(sin salida)"};
+  }
+
+  function simCStyle(code, lang) {
+    const lines = code.replace(/\r\n/g,"\n").split("\n");
+    const env = {}; const out = []; const decl = /^(?:int|long|float|double|string|String|bool|boolean|var|auto|const|final)\s+/;
+    const evalSimple = (expr) => {
+      expr = expr.trim().replace(/;$/,'');
+      if (expr.includes(' . ')) return expr.split(' . ').map(p=>String(evalSimple(p.trim()))).join('');
+      let m;
+      if (m = expr.match(/^(.+)\.to_s$/)) return String(evalSimple(m[1]));
+      if ((expr.startsWith('"') && expr.endsWith('"'))) return expr.slice(1,-1).replace(/\\n/g,'\n').replace(/\\t/g,'\t');
+      if ((expr.startsWith("'") && expr.endsWith("'"))) return expr.slice(1,-1).replace(/\\n/g,'\n').replace(/\\t/g,'\t');
+      if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
+      if (expr==='true' || expr==='True') return true;
+      if (expr==='false' || expr==='False') return false;
+      if (m = expr.match(/^\$([A-Za-z_][A-Za-z0-9_]*)$/)) { const k=m[1]; if(k in env) return env[k]; throw new Error('Variable no definida: $'+k); }
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(expr)) { if(expr in env) return env[expr]; throw new Error('Variable no definida: '+expr); }
+      if (m = expr.match(/^(.+)\s*\*\s*(.+)$/)) return Number(evalSimple(m[1])) * Number(evalSimple(m[2]));
+      if (m = expr.match(/^(.+)\s*\+\s*(.+)$/)) { const a=evalSimple(m[1]), b=evalSimple(m[2]); return (typeof a==='string'||typeof b==='string')? String(a)+String(b):a+b; }
+      if (m = expr.match(/^(.+)\s*-\s*(.+)$/)) return Number(evalSimple(m[1])) - Number(evalSimple(m[2]));
+      return expr;
+    };
     try {
-      const logs=[];
-      const lines = code.replace(/\r\n/g,'\n').split('\n');
-      const pyExpr = (expr) => {
-        let e = expr.trim();
-        // string literals are same
-        // print
-        return e;
-      };
-      // super-simple interpreter for the lesson subset
-      const env = {};
-      const evalExpr = (expr) => {
-        expr = expr.trim();
-        // string
-        if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) return expr.slice(1,-1);
-        // number
-        if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
-        // variable
-        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(expr)) { if (!(expr in env)) throw new Error("NameError: nombre '"+expr+"' no definido"); return env[expr]; }
-        // str()
-        let mm;
-        if (mm = expr.match(/^str\((.+)\)$/)) return String(evalExpr(mm[1]));
-        // binary ops
-        let m;
-        if (m = expr.match(/^(.+)\s*\*\s*(.+)$/)) return Number(evalExpr(m[1])) * Number(evalExpr(m[2]));
-        if (m = expr.match(/^(.+)\s*\+\s*(.+)$/)) { const a=evalExpr(m[1]), b=evalExpr(m[2]); return (typeof a==='string'||typeof b==='string')? String(a)+String(b) : a+b; }
-        if (m = expr.match(/^(.+)\s*-\s*(.+)$/)) return Number(evalExpr(m[1])) - Number(evalExpr(m[2]));
-        if (m = expr.match(/^(.+)\s*\/\s*(.+)$/)) return Number(evalExpr(m[1])) / Number(evalExpr(m[2]));
-        // comparison
-        if (m = expr.match(/^(.+)\s*>=\s*(.+)$/)) return evalExpr(m[1]) >= evalExpr(m[2]);
-        if (m = expr.match(/^(.+)\s*<=\s*(.+)$/)) return evalExpr(m[1]) <= evalExpr(m[2]);
-        if (m = expr.match(/^(.+)\s*==\s*(.+)$/)) return evalExpr(m[1]) == evalExpr(m[2]);
-        if (m = expr.match(/^(.+)\s*>\s*(.+)$/)) return evalExpr(m[1]) > evalExpr(m[2]);
-        if (m = expr.match(/^(.+)\s*<\s*(.+)$/)) return evalExpr(m[1]) < evalExpr(m[2]);
-        throw new Error("Sintaxis no soportada en este ejercicio: " + expr);
-      };
-      const pyStr = (v) => { if (v === true) return 'True'; if (v === false) return 'False'; return String(v); };
-      for (let i=0;i<lines.length;i++){
-        let line = lines[i];
-        if (!line.trim() || line.trim().startsWith('#')) continue;
-        const indent = line.match(/^\s*/)[0].length;
-        const t = line.trim();
-        let m;
-        if (m = t.match(/^print\((.*)\)$/)) { logs.push(pyStr(evalExpr(m[1]))); continue; }
-        if (m = t.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/)) { env[m[1]] = evalExpr(m[2]); continue; }
-        if (m = t.match(/^if\s+(.+):$/)) {
-          const cond = !!evalExpr(m[1]);
-          // collect block
-          const takeBlock = (start) => { const block=[]; let j=start; while(j<lines.length){ const L=lines[j]; if(!L.trim()){j++; continue;} const ind=L.match(/^\s*/)[0].length; if(ind<=indent) break; block.push(L); j++; } return {block, next:j}; };
-          const {block: ifBlock, next} = takeBlock(i+1);
-          let j = next; let elseBlock=[];
-          if (j < lines.length && lines[j].trim().match(/^else:$/) && lines[j].match(/^\s*/)[0].length===indent) { const r=takeBlock(j+1); elseBlock=r.block; j=r.next; }
-          const runBlock = (block) => { for(const bl of block){ const bt=bl.trim(); let mm; if(mm=bt.match(/^print\((.*)\)$/)){ logs.push(String(evalExpr(mm[1]))); continue; } if(mm=bt.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/)){ env[mm[1]]=evalExpr(mm[2]); continue; } throw new Error('Línea no soportada: '+bt); } };
-          runBlock(cond?ifBlock:elseBlock); i = j-1; continue;
+      for (let raw of lines) {
+        let line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('//') || line.startsWith('#') || line.startsWith('/*') || line.startsWith('*')) continue;
+        if (/^(public|class|using|namespace|package|import|func|def|end|if|else|\{|\}|\)|\()/.test(line) && !line.includes('Console.WriteLine') && !line.includes('System.out.println') && !line.includes('fmt.Println') && !line.includes('echo') && !line.startsWith('puts ')) {
+          // allow for/while/if blocks by simple handling? skip structural for now except simple ones
+          if (/^(public|class|using|namespace|package|import|func|def|end|\{|\})/.test(line)) continue;
         }
-        throw new Error('Línea no soportada: ' + t);
+        let m;
+        if (m = line.match(/^System\.out\.println\((.*)\);$/)) { out.push(String(evalSimple(m[1]))); continue; }
+        if (m = line.match(/^Console\.WriteLine\((.*)\);$/)) { out.push(String(evalSimple(m[1]))); continue; }
+        if (m = line.match(/^fmt\.Println\((.*)\)$/)) { out.push(String(evalSimple(m[1]))); continue; }
+        if (m = line.match(/^echo\s+(.+);?$/)) { out.push(String(evalSimple(m[1]))); continue; }
+        if (m = line.match(/^puts\s+(.+)$/)) { out.push(String(evalSimple(m[1]))); continue; }
+        if (m = line.match(/^print\((.*)\)$/)) { out.push(String(evalSimple(m[1]))); continue; }
+        // php $var = expr;
+        if (m = line.match(/^\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/)) { env[m[1]] = evalSimple(m[2]); continue; }
+        // typed decl
+        if (m = line.match(/^(?:final\s+|const\s+)?(?:int|long|float|double|string|String|bool|boolean|var|auto)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);$/)) { env[m[1]] = evalSimple(m[2]); continue; }
+        // go/ruby/js-like assign :=
+        if (m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*(.+)$/)) { env[m[1]] = evalSimple(m[2]); continue; }
+        // generic assign
+        if (m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);?$/)) { env[m[1]] = evalSimple(m[2]); continue; }
+        // const NAME = expr (go/php style without type)
+        if (m = line.match(/^const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+);?$/)) { env[m[1]] = evalSimple(m[2]); continue; }
+        // ignore common structural
+        if (/^(for|while|if|else|\}|\{|return)/.test(line)) continue;
+        // if couldn't parse, ignore (best-effort)
       }
-      return {ok:true, output: logs.join('\n'), error:null};
-    } catch(e){ return {ok:false, output:'', error: e.message||String(e)}; }
+      return {ok:true,out:out.join("\n")};
+    } catch(e){ return {ok:false,out:(out.join("\n")+(out.length?"\n":""))+"Error: "+e.message}; }
   }
 
-  function normalizeOutput(s){ return String(s).replace(/\r\n/g,'\n').trim(); }
+  function runJavaLike(code){ return simCStyle(code,'java'); }
+  function runCSharpLike(code){ return simCStyle(code,'csharp'); }
+  function runGoLike(code){ return simCStyle(code,'go'); }
+  function runPHPLike(code){ return simCStyle(code,'php'); }
+  function runRubyLike(code){ return simCStyle(code,'ruby'); }
 
-  function runTests(){
-    const l=currentLesson(); const code=ui.editor.value;
-    state.codeByLesson[l.id]=code; save();
-    const run=runCode(code,l);
-    const output=normalizeOutput(run.output);
-    const results=[]; let allPass=true;
-    (l.tests||[]).forEach(t=>{
-      let pass=false; let detail='';
-      if(t.type==='output'){ pass = output === normalizeOutput(t.expected); detail = pass? 'Salida correcta.' : `Esperado: "${t.expected}" · Tu salida: "${output || '(vacía)'}"`; }
-      else if(t.type==='code'){ pass = t.pattern.test(code); detail = pass? 'Encontrado en tu código.' : (t.hint||'No encontrado.'); }
-      else if(t.type==='contains'){ pass = output.includes(t.expected); detail = pass? 'Contiene lo esperado.' : `Debe contener: "${t.expected}"`; }
-      if(!pass) allPass=false;
-      results.push({name:t.name, pass, detail, hint:t.hint});
+
+  // ---------- CHECK ----------
+  function check() {
+    const l = currentLesson();
+    const tr = trackById(state.track);
+    const code = ui.editor.value;
+    const runner = runners[tr.id] || runJS;
+    const result = runner(code);
+
+    ui.consoleOut.textContent = result.out || "(sin salida)";
+    ui.consoleOut.className = "console-out " + (result.ok ? "" : "error");
+
+    let passed = 0;
+    const items = [];
+    for (const t of l.tests) {
+      let ok = false;
+      if (t.type === "output") ok = result.ok && normalize(result.out) === normalize(t.expected);
+      else if (t.type === "code") ok = new RegExp(t.pattern, "m").test(code);
+      if (ok) passed++;
+      items.push(`<div class="test-item ${ok?"pass":"fail"}"><span class="test-icon">${ok?"?":"?"}</span><span>${t.name}${(!ok && t.hint)?`<div class="tiny muted" style="margin-top:4px">${t.hint}</div>`:""}</span></div>`);
+    }
+    ui.testsList.innerHTML = items.join("");
+    ui.testBadge.textContent = `${passed}/${l.tests.length}`;
+
+    const all = passed === l.tests.length && l.tests.length > 0;
+    if (all) {
+      ui.consoleOut.classList.add("success");
+      ui.feedback.className = "feedback success pop";
+      ui.feedback.textContent = "¡Correcto! +" + l.xp + " XP";
+      ui.btnNext.classList.remove("hidden");
+      setMascot("happy", "¡Muy bien! Lo resolviste. Sigue al siguiente paso.");
+      const wasDone = isDone(l.id);
+      if (!wasDone) {
+        state.completed[l.id] = true;
+        state.xp += l.xp;
+        state.dailyXp += l.xp;
+        const t = todayStr();
+        if (state.lastDay !== t) {
+          const diff = state.lastDay ? Math.floor((new Date(t)-new Date(state.lastDay))/86400000) : 999;
+          state.streak = (diff === 1) ? (state.streak + 1) : 1;
+          state.lastDay = t;
+        }
+        save();
+        renderStats(); renderTrack(); renderPath(); renderRoutes(); renderProfile();
+      }
+      burstConfetti();
+    } else {
+      ui.feedback.className = "feedback error shake";
+      ui.feedback.textContent = result.ok ? "A?n no pasa. Revisa el objetivo y vuelve a intentar." : "Hay un error en tu c?digo. Mira la consola.";
+      setMascot("sad", result.ok ? "Casi. Revisa el objetivo y ajusta tu c?digo." : "Hay un error. Lee el mensaje de la consola y corr?gelo.");
+      ui.btnNext.classList.add("hidden");
+    }
+  }
+
+  // ---------- CONFETTI ----------
+  function burstConfetti() {
+    const c = ui.confetti; const ctx = c.getContext('2d');
+    c.width = innerWidth; c.height = innerHeight;
+    const pieces = Array.from({length:90}, ()=>({
+      x: c.width/2 + (Math.random()-0.5)*120, y: c.height*0.35,
+      vx:(Math.random()-0.5)*8, vy:(Math.random()-1.2)*8, g:0.22+Math.random()*0.1,
+      s:5+Math.random()*6, r:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.2,
+      col:["#6AF0B0","#5AD7FF","#ffd37a","#ff8fb0","#b59bff"][Math.floor(Math.random()*5)]
+    }));
+    let t=0;
+    function frame(){
+      t++; ctx.clearRect(0,0,c.width,c.height);
+      pieces.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.col; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); ctx.restore(); });
+      if (t<90) requestAnimationFrame(frame); else ctx.clearRect(0,0,c.width,c.height);
+    }
+    frame();
+  }
+
+  // ---------- NAV ----------
+  function switchView(name) {
+    ["learn","routes","practice","profile"].forEach(v => {
+      const el = document.getElementById("view-"+v);
+      if (el) el.style.display = (v===name ? (v==="learn"?"":"") : "none");
+      if (el && v==="learn") el.style.display = name==="learn" ? "" : "none";
     });
-    lastRun = { output: run.output, code, passed: allPass && run.ok, results, error: run.error, ok: run.ok };
-    renderRunResult(run, results, allPass);
-    return lastRun;
+    $$(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.nav===name));
+    $$(".bnav").forEach(b=>b.classList.toggle("active", b.dataset.nav===name));
+    if (name==="profile") renderProfile();
+    if (name==="routes") renderRoutes();
+    if (name==="practice") renderStats();
+    window.scrollTo({top:0,behavior:"smooth"});
   }
 
-  function renderRunResult(run, results, allPass){
-    if(run.error){ ui.consoleOut.textContent=(run.output?run.output+'\n\n':'')+'❌ Error: '+run.error; ui.consoleOut.style.color='#ffb0b6'; }
-    else { ui.consoleOut.textContent = run.output || '(sin salida) — muestra algo con print()/console.log()'; ui.consoleOut.style.color = run.output ? '#cfe0f2' : '#93a6bc'; }
-    ui.testBadge.textContent = results.filter(r=>r.pass).length + '/' + results.length;
-    ui.testsOut.innerHTML='';
-    if(run.error){ const d=document.createElement('div'); d.className='test-item fail'; d.innerHTML=`<div class="tname">Error de ejecución</div><div class="small">${escapeHtml(run.error)}</div>`; ui.testsOut.appendChild(d); }
-    results.forEach(r=>{ const d=document.createElement('div'); d.className='test-item '+(r.pass?'pass':'fail'); d.innerHTML=`<div class="tname">${r.pass?'✓':'✗'} ${escapeHtml(r.name)}</div><div class="small">${escapeHtml(r.detail)}</div>${(!r.pass&&r.hint?`<div class="small" style="margin-top:4px;opacity:.85">Pista: ${escapeHtml(r.hint)}</div>`:'')}`; ui.testsOut.appendChild(d); });
-    if(allPass && run.ok){ ui.feedback.textContent='¡Todo correcto! Puedes continuar.'; ui.feedback.className='feedback good'; }
-    else if(run.error){ ui.feedback.textContent='Hay un error. Léelo y corrige.'; ui.feedback.className='feedback bad'; }
-    else { const firstFail=results.find(r=>!r.pass); ui.feedback.textContent = firstFail? ('Aún falta: '+firstFail.hint) : 'Revisa tu solución.'; ui.feedback.className='feedback bad'; setCtab('tests'); }
-  }
+  // ---------- EVENTS ----------
+  ui.btnRun.addEventListener("click", check);
+  ui.btnReset.addEventListener("click", () => { const l=currentLesson(); ui.editor.value = l.starter||""; ui.consoleOut.textContent="// La salida aparecer? aqu?\n"; ui.consoleOut.className="console-out"; ui.feedback.className="feedback hidden"; ui.btnNext.classList.add("hidden"); setMascot("neutral","Editor reiniciado. Intenta de nuevo."); syncEditor(); });
+  ui.btnSolution.addEventListener("click", () => { const l=currentLesson(); ui.editor.value = l.solution||""; setMascot("neutral","Esa es una soluci?n posible. Intenta entenderla y luego ejec?tala."); syncEditor(); });
+  ui.btnClear.addEventListener("click", () => { ui.consoleOut.textContent=""; ui.consoleOut.className="console-out"; });
+  ui.btnFormat.addEventListener("click", formatCode);
+  ui.btnNext.addEventListener("click", () => { const lessons=getLessons(state.track); if (state.lessonIndex < lessons.length-1){ state.lessonIndex++; save(); renderLesson(); renderPath(); renderTrack(); window.scrollTo({top:0,behavior:"smooth"});} else { setMascot("happy","¡Completaste esta ruta! Elige otra en Rutas."); } });
+  ui.editor.addEventListener("input", syncEditor);
+  ui.editor.addEventListener("scroll", () => { ui.lineNums.scrollTop = ui.editor.scrollTop; ui.codeHighlight.scrollTop = ui.editor.scrollTop; ui.codeHighlight.scrollLeft = ui.editor.scrollLeft; });
+  ui.editor.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") { e.preventDefault(); insertAtCursor("  "); }
+    if ((e.ctrlKey||e.metaKey) && e.key === "Enter") { e.preventDefault(); check(); }
+  });
+  ui.trackSelect.addEventListener("change", (e) => { state.track = e.target.value; state.lessonIndex = 0; save(); renderAll(); });
 
-  function checkAndNext(){
-    const l=currentLesson(); const res=runTests(); if(!res.passed) return;
-    const wasDone=!!state.done[l.id];
-    if(!wasDone){ state.done[l.id]=true; state.xp+=l.xp; state.todayDone=(state.todayDone||0)+1; markActivity(); toast('+'+l.xp+' XP · ¡Lección completada!'); }
-    else { toast('Lección ya completada. ¡Bien repasada!'); }
-    const idx=lessonIndex(l.id); const next=currentLessons()[idx+1];
-    if(next){ state.current=next.id; save(); render(); }
-    else { save(); renderProfile(); renderPath(); ui.feedback.textContent='🎉 ¡Completaste esta ruta! Elige otra ruta para seguir.'; ui.feedback.className='feedback good'; }
-  }
+  $$(".nav-btn, .bnav").forEach(b => b.addEventListener("click", () => switchView(b.dataset.nav)));
+  ui.avatarBtn.addEventListener("click", ()=>switchView("profile"));
 
-  function setPtab(name){ document.querySelectorAll('.ptab').forEach(b=>b.classList.toggle('active', b.dataset.ptab===name)); const learn=document.getElementById('learnPane'); const hints=document.getElementById('hintsPane'); if(learn) learn.classList.toggle('hidden', name!=='learn'); if(hints) hints.classList.toggle('hidden', name!=='hints'); }
-  function setCtab(name){ document.querySelectorAll('.ctab').forEach(b=>b.classList.toggle('active', b.dataset.ctab===name)); $('consolePane').classList.toggle('hidden', name!=='console'); $('testsPane').classList.toggle('hidden', name!=='tests'); }
+  ui.btnTheme.addEventListener("click", () => { state.theme = state.theme==="light"?"dark":"light"; applyTheme(); save(); });
 
-  function bind(){
-    ui.editor.addEventListener('input', ()=>{ syncLineNums(); state.codeByLesson[state.current]=ui.editor.value; save(); });
-    ui.editor.addEventListener('keydown', (e)=>{ if(e.key==='Tab'){ e.preventDefault(); const start=ui.editor.selectionStart,end=ui.editor.selectionEnd; ui.editor.value=ui.editor.value.substring(0,start)+'  '+ui.editor.value.substring(end); ui.editor.selectionStart=ui.editor.selectionEnd=start+2; syncLineNums(); } if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); runTests(); } });
-    ui.btnRun.addEventListener('click', runTests);
-    ui.btnCheck.addEventListener('click', checkAndNext);
-    ui.btnResetCode.addEventListener('click', ()=>{ const l=currentLesson(); ui.editor.value=l.starter||''; syncLineNums(); state.codeByLesson[l.id]=ui.editor.value; save(); toast('Código restaurado.'); });
-    ui.btnClearConsole.addEventListener('click', ()=>{ ui.consoleOut.textContent='(consola limpia)'; ui.consoleOut.style.color=''; });
-    ui.btnReset.addEventListener('click', ()=>{ if(!confirm('Esto borrará tu progreso local. ¿Continuar?')) return; localStorage.removeItem(STORE_KEY); state=defaultState(); render(); toast('Progreso reiniciado.'); });
-    document.querySelectorAll('.ptab').forEach(b=>b.addEventListener('click', ()=>setPtab(b.dataset.ptab)));
-    document.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click', ()=>setCtab(b.dataset.ctab)));
-    ui.showHint2.addEventListener('click', ()=>{ ui.hint2.classList.remove('blurred'); ui.hint2Box.classList.remove('locked'); ui.showHint2.style.display='none'; });
-    ui.showSolution.addEventListener('click', ()=>{ ui.solutionCode.classList.remove('blurred'); ui.solutionBox.classList.remove('locked'); ui.showSolution.style.display='none'; });
-  }
+  ui.btnDaily.addEventListener("click", () => {
+    // go to first not-done lesson in current track
+    const lessons = getLessons(state.track);
+    const idx = lessons.findIndex(l=>!isDone(l.id));
+    state.lessonIndex = idx >= 0 ? idx : 0;
+    save(); renderLesson(); renderPath(); switchView("learn");
+  });
+  ui.btnRandom.addEventListener("click", () => {
+    const lessons = getLessons(state.track);
+    const pool = lessons.map((l,i)=>i).filter(i=>!isDone(lessons[i].id));
+    const pick = (pool.length?pool:lessons.map((_,i)=>i))[Math.floor(Math.random()*(pool.length||lessons.length))];
+    state.lessonIndex = pick; save(); renderLesson(); renderPath(); switchView("learn");
+  });
 
-  function init(){
-    if(!TRACKS.length){ ui.lessonTitle.textContent='Sin rutas'; return; }
-    if(!state.track || !LESSONS_BY_TRACK[state.track]) state.track = TRACKS[0].id;
-    const lessons=currentLessons();
-    if(!state.current || !getLesson(state.current)) state.current = lessons[0]?.id;
-    ensureDay(); bind(); render();
+  ui.btnSaveSettings.addEventListener("click", () => {
+    state.name = ui.setName.value.trim() || state.name || "Explorador";
+    state.goal = Number(ui.setGoal.value) || 50;
+    save(); renderStats(); renderProfile();
+    setMascot("happy","Ajustes guardados.");
+    alert("Ajustes guardados.");
+  });
+
+  // ---------- INSTALL (PWA) ----------
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; ui.btnInstall.classList.remove("hidden"); });
+  ui.btnInstall.addEventListener("click", async () => {
+    if (!deferredPrompt) { alert("Para instalar: usa el men? del navegador y elige 'Instalar app' / 'Agregar a pantalla de inicio'."); return; }
+    deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; ui.btnInstall.classList.add("hidden");
+  });
+
+  // ---------- INIT ----------
+  function init() {
+    if (!state.onboarded) { setupOnboarding(); applyTheme(); ui.onboarding.classList.remove("hidden"); return; }
+    showApp();
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // expose for onboarding start
+  init();
 })();
 
