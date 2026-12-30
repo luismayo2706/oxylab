@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name VARCHAR(200) NOT NULL,
   grade_group VARCHAR(10) NOT NULL DEFAULT '',
   email VARCHAR(120) NOT NULL UNIQUE,
+  username VARCHAR(80) NULL UNIQUE,
   password_hash VARCHAR(255) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   last_seen TIMESTAMP NULL DEFAULT NULL
@@ -31,7 +32,10 @@ CREATE TABLE IF NOT EXISTS progress (
   CONSTRAINT fk_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Migration for existing installs
+ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(80) NULL UNIQUE;
+
 -- Admin por defecto (login por config.php; este registro es referencia)
 INSERT INTO users (role, full_name, email, password_hash)
-VALUES ('admin', 'José Luis Mayo Galeana', 'admin@oxylab.local', '$2y$10$SEWZ/po/Exxh7CuIFNHJjOockzL0H36H0kBgEpdZvDPN147ukc5Xe')
+VALUES ('admin', 'José Luis Mayo Galeana', 'admin@oxylab.local', '/po/Exxh7CuIFNHJjOockzL0H36H0kBgEpdZvDPN147ukc5Xe')
 ON DUPLICATE KEY UPDATE full_name=VALUES(full_name);

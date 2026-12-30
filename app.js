@@ -93,7 +93,12 @@
     btnGoRoutes: $("#btnGoRoutes"),
     authScreen: $("#authScreen"), authError: $("#authError"), adminError: $("#adminError"),
     regLast1: $("#regLast1"), regLast2: $("#regLast2"), regFirst: $("#regFirst"), regGroup: $("#regGroup"), regEmail: $("#regEmail"),
-    btnStudentEnter: $("#btnStudentEnter"), btnAdminEnter: $("#btnAdminEnter"),
+    regPass: $("#regPass"), regPass2: $("#regPass2"), btnStudentRegister: $("#btnStudentRegister"),
+    loginUser: $("#loginUser"), loginPass: $("#loginPass"), loginError: $("#loginError"), btnStudentLogin: $("#btnStudentLogin"),
+    stuTabLogin: $("#stuTabLogin"), stuTabRegister: $("#stuTabRegister"), stuLoginBox: $("#stuLoginBox"), stuRegisterBox: $("#stuRegisterBox"),
+    goRegister: $("#goRegister"), goLogin: $("#goLogin"), usernamePreviewValue: $("#usernamePreviewValue"),
+    authTabStudent: $("#authTabStudent"), authTabAdmin: $("#authTabAdmin"), authStudent: $("#authStudent"), authAdmin: $("#authAdmin"),
+    adminUser: $("#adminUser"), adminPass: $("#adminPass"), btnAdminEnter: $("#btnAdminEnter"),
     adminUser: $("#adminUser"), adminPass: $("#adminPass"),
     dashHello: $("#dashHello"), dashSub: $("#dashSub"), goalRing: $("#goalRing"), ringVal: $("#ringVal"),
     kpiXp: $("#kpiXp"), kpiXpDelta: $("#kpiXpDelta"), kpiLevel: $("#kpiLevel"), kpiLevelNext: $("#kpiLevelNext"),
@@ -110,8 +115,11 @@
   const escapeHtml = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
   function applyTheme() {
-    document.documentElement.setAttribute("data-theme", state.theme === "light" ? "light" : "dark");
-    ui.btnTheme.textContent = state.theme === "light" ? "?" : "?";
+    const light = state.theme === "light";
+    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+    ui.btnTheme.textContent = light ? "\u2600\uFE0F" : "\uD83C\uDF19";
+    ui.btnTheme.title = light ? "Cambiar a modo oscuro" : "Cambiar a modo claro";
+    ui.btnTheme.setAttribute("aria-label", ui.btnTheme.title);
   }
 
   function showApp() {
@@ -816,9 +824,9 @@
     alert("Ajustes guardados.");
   });
   const btnLogout = $("#btnLogout");
-  if (btnLogout) btnLogout.addEventListener("click", () => { if(confirm("?Cerrar sesión?")) logout(); });
+  if (btnLogout) btnLogout.addEventListener("click", () => { if(confirm('¿Cerrar sesión?')) logout(); });
   const btnLogoutTop = $("#btnLogoutTop");
-  if (btnLogoutTop) btnLogoutTop.addEventListener("click", () => { if(confirm("?Cerrar sesión?")) logout(); });
+  if (btnLogoutTop) btnLogoutTop.addEventListener("click", () => { if(confirm('¿Cerrar sesión?')) logout(); });
 
   // admin
   const navAdmin = $("#navAdmin");
@@ -829,7 +837,7 @@
   $("#admFilterGroup")?.addEventListener("change", renderAdmin);
   $("#admSort")?.addEventListener("change", renderAdmin);
   $("#btnResetAll")?.addEventListener("click", () => {
-    if (!confirm("?Reiniciar ajustes/progreso de TODOS los alumnos?")) return;
+    if (!confirm('¿Reiniciar ajustes/progreso de TODOS los alumnos?')) return;
     const reg = getRegistry().map(r => ({...r, xp:0, streak:0, dailyXp:0, completed:{}, activity:{}, completedCount:0}));
     setRegistry(reg);
     if (state.user?.role !== 'admin') { state.xp=0; state.streak=0; state.dailyXp=0; state.completed={}; state.activity={}; save(); }
@@ -837,6 +845,173 @@
   });
   $("#btnAddContent")?.addEventListener("click", addCustomLesson);
 
+// ---------- AUTH ----------
+  function normalizeUserPart(s){
+    return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'').trim();
+  }
+  function makeUsername(firstName, lastName1){
+    const first = normalizeUserPart((firstName||'').trim().split(/\s+/)[0]);
+    const last = normalizeUserPart((lastName1||'').trim());
+    return (first && last) ? (first + '.' + last) : (first || last || 'alumno');
+  }
+  function showAuth(){
+    ui.authScreen.classList.remove('hidden');
+    ui.app.style.display = 'none';
+    const obs = document.getElementById('onboarding'); if (obs) obs.classList.add('hidden');
+  }
+  function hideAuth(){ ui.authScreen.classList.add('hidden'); }
+  function showStudentLogin(){
+    ui.stuTabLogin.classList.add('active'); ui.stuTabRegister.classList.remove('active');
+    ui.stuLoginBox.style.display=''; ui.stuRegisterBox.style.display='none';
+    ui.authError.textContent=''; ui.loginError.textContent='';
+  }
+  function showStudentRegister(){
+    ui.stuTabRegister.classList.add('active'); ui.stuTabLogin.classList.remove('active');
+    ui.stuRegisterBox.style.display=''; ui.stuLoginBox.style.display='none';
+    ui.authError.textContent=''; ui.loginError.textContent='';
+  }
+  function updateUsernamePreview(){
+    const u = makeUsername(ui.regFirst.value, ui.regLast1.value);
+    if (ui.usernamePreviewValue) ui.usernamePreviewValue.textContent = u || 'nombre.apellido';
+  }
+  function persistSessionUser(user){
+    // store minimal session for restore
+    localStorage.setItem('oxylab_session', JSON.stringify({role:user.role, email:user.email||'', username:user.username||'', nameFull:user.full_name||user.nameFull||user.name||'', firstName:user.first_name||user.firstName||'', gradeGroup:user.grade_group||user.gradeGroup||''}));
+  }
+  function loadSessionUser(){
+    try { return JSON.parse(localStorage.getItem('oxylab_session')||'null'); } catch { return null; }
+  }
+  function clearSessionUser(){ localStorage.removeItem('oxylab_session'); }
+
+  function proceedAfterAuth(){
+    ui.app.style.display='';
+    if (state.user?.role === 'admin') { ui.btnLogout.classList.remove('hidden'); const bl=document.getElementById('btnLogoutTop'); if(bl) bl.classList.remove('hidden'); showApp(); switchView('admin'); return; }
+    const bl=document.getElementById('btnLogoutTop'); if(bl) bl.classList.remove('hidden');
+    setupOnboarding();
+    if (!state.onboarded) { if (state.user?.firstName) ui.obName.value = state.user.firstName; ui.onboarding.classList.remove('hidden'); }
+    else { showApp(); }
+  }
+
+  async function doStudentRegister(){
+    const last1 = ui.regLast1.value.trim();
+    const last2 = ui.regLast2.value.trim();
+    const first = ui.regFirst.value.trim();
+    const group = ui.regGroup.value;
+    const email = ui.regEmail.value.trim().toLowerCase();
+    const pass = ui.regPass.value;
+    const pass2 = ui.regPass2.value;
+    const username = makeUsername(first, last1);
+    ui.authError.textContent='';
+    if (!last1 || !last2 || !first || !group || !email || !pass || !pass2) { ui.authError.textContent='Completa todos los campos para continuar.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ui.authError.textContent='Escribe un correo electrónico válido.'; return; }
+    if (pass.length < 6) { ui.authError.textContent='La contraseña debe tener al menos 6 caracteres.'; return; }
+    if (pass !== pass2) { ui.authError.textContent='Las contraseñas no coinciden.'; return; }
+
+    try {
+      if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+        await OxyBackend.registerStudent({ last_name1:last1, last_name2:last2, first_name:first, grade_group:group, email, password:pass, username });
+      }
+    } catch(e) {
+      ui.authError.textContent = e.message || 'No se pudo registrar.';
+      // if backend exists but failed (duplicate etc), stop; if no backend continue local
+      if (window.OxyBackend && OxyBackend.state.mode !== 'local') return;
+    }
+
+    // local fallback record
+    const reg = loadRegistry();
+    const existingCreds = JSON.parse(localStorage.getItem('oxylab_creds')||'[]');
+    const credConflict = existingCreds.find(c => ((c.username||'').toLowerCase() === username.toLowerCase() || (c.email||'').toLowerCase() === email) && c.pass);
+    if (credConflict && !(window.OxyBackend && OxyBackend.state.mode !== 'local')) { ui.authError.textContent='Ese usuario o correo ya existe. Inicia sesión.'; return; }
+    state.user = { role:'student', lastName1:last1, lastName2:last2, firstName:first, gradeGroup:group, email, username, nameFull: last1+' '+last2+' '+first };
+    state.name = first;
+    // save local credential for local mode
+    if (!window.OxyBackend || OxyBackend.state.mode === 'local') {
+      const rec = { username, email, pass, lastName1:last1,lastName2:last2,firstName:first,gradeGroup:group,nameFull:last1+' '+last2+' '+first };
+      const creds = JSON.parse(localStorage.getItem('oxylab_creds')||'[]');
+      const i = creds.findIndex(c=>c.username===username||c.email===email);
+      if (i>=0) creds[i]=rec; else creds.push(rec);
+      localStorage.setItem('oxylab_creds', JSON.stringify(creds));
+    }
+    // try load remote progress
+    try {
+      if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+        const rp = await OxyBackend.loadProgress();
+        if (rp && (rp.xp || Object.keys(rp.completed||{}).length)) {
+          state.completed = rp.completed||{}; state.xp=rp.xp||0; state.streak=rp.streak||0; state.dailyXp=rp.dailyXp||0; state.dailyDate=rp.dailyDate||null; state.activity=rp.activity||{}; state.track=rp.track||state.track; state.goal=rp.goal||state.goal; state.lessonIndex=rp.lessonIndex||0;
+        }
+      }
+    } catch(e){ console.warn('remote progress:', e.message); }
+    persistSessionUser(state.user);
+    save();
+    hideAuth();
+    proceedAfterAuth();
+  }
+
+  async function doStudentLogin(){
+    const username = (ui.loginUser.value||'').trim().toLowerCase();
+    const pass = ui.loginPass.value||'';
+    ui.loginError.textContent='';
+    if (!username || !pass) { ui.loginError.textContent='Escribe tu usuario y contraseña.'; return; }
+    try {
+      if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+        const u = await OxyBackend.loginStudent({ username, password: pass });
+        state.user = { role:'student', lastName1:u.last_name1||'', lastName2:u.last_name2||'', firstName:u.first_name||'', gradeGroup:u.grade_group||'', email:u.email||'', username:u.username||username, nameFull:u.full_name||'' };
+        state.name = state.user.firstName || state.name || 'Alumno';
+        const rp = await OxyBackend.loadProgress();
+        if (rp) { state.completed = rp.completed||{}; state.xp=rp.xp||0; state.streak=rp.streak||0; state.dailyXp=rp.dailyXp||0; state.dailyDate=rp.dailyDate||null; state.activity=rp.activity||{}; state.track=rp.track||state.track; state.goal=rp.goal||state.goal; state.lessonIndex=rp.lessonIndex||0; }
+        persistSessionUser(state.user); save(); hideAuth(); proceedAfterAuth(); return;
+      }
+    } catch(e) {
+      ui.loginError.textContent = e.message || 'No se pudo iniciar sesión.';
+      if (window.OxyBackend && OxyBackend.state.mode !== 'local') return;
+    }
+    // local mode
+    const creds = JSON.parse(localStorage.getItem('oxylab_creds')||'[]');
+    const found = creds.find(c => (c.username||'').toLowerCase()===username && c.pass===pass);
+    if (!found) { ui.loginError.textContent='Usuario o contraseña incorrectos.'; return; }
+    state.user = { role:'student', lastName1:found.lastName1, lastName2:found.lastName2, firstName:found.firstName, gradeGroup:found.gradeGroup, email:found.email, username:found.username, nameFull:found.nameFull };
+    state.name = found.firstName || 'Alumno';
+    // restore progress from registry
+    const reg = loadRegistry();
+    const existing = reg.find(r => (r.email||'').toLowerCase() === (found.email||'').toLowerCase());
+    if (existing) { state.completed=existing.completed||{}; state.xp=existing.xp||0; state.streak=existing.streak||0; state.dailyXp=existing.dailyXp||0; state.dailyDate=existing.dailyDate||null; state.activity=existing.activity||{}; state.track=existing.track||state.track; state.goal=existing.goal||state.goal; }
+    persistSessionUser(state.user); save(); hideAuth(); proceedAfterAuth();
+  }
+
+  function setupAuth(){
+    ui.authTabStudent.addEventListener('click', () => { ui.authTabStudent.classList.add('active'); ui.authTabAdmin.classList.remove('active'); ui.authStudent.style.display=''; ui.authAdmin.style.display='none'; });
+    ui.authTabAdmin.addEventListener('click', () => { ui.authTabAdmin.classList.add('active'); ui.authTabStudent.classList.remove('active'); ui.authAdmin.style.display=''; ui.authStudent.style.display='none'; });
+    ui.stuTabLogin.addEventListener('click', showStudentLogin);
+    ui.stuTabRegister.addEventListener('click', showStudentRegister);
+    ui.goRegister.addEventListener('click', showStudentRegister);
+    ui.goLogin.addEventListener('click', showStudentLogin);
+    ['input','change'].forEach(ev=>{ ui.regFirst.addEventListener(ev, updateUsernamePreview); ui.regLast1.addEventListener(ev, updateUsernamePreview); });
+    updateUsernamePreview();
+    ui.btnStudentRegister.addEventListener('click', doStudentRegister);
+    ui.btnStudentLogin.addEventListener('click', doStudentLogin);
+    ui.loginPass.addEventListener('keydown', (e)=>{ if(e.key==='Enter') doStudentLogin(); });
+    ui.regPass2.addEventListener('keydown', (e)=>{ if(e.key==='Enter') doStudentRegister(); });
+
+    ui.btnAdminEnter.addEventListener('click', async () => {
+      const user = ui.adminUser.value.trim();
+      const pass = ui.adminPass.value;
+      ui.adminError.textContent='';
+      if (!user || !pass) { ui.adminError.textContent='Completa usuario y contraseña.'; return; }
+      try {
+        if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+          const u = await OxyBackend.loginAdmin(user, pass);
+          state.user = { role:'admin', name: u.full_name || 'José Luis Mayo Galeana', email: u.email || 'admin@oxylab.local' };
+          state.name = 'José Luis'; persistSessionUser(state.user); save(); hideAuth(); proceedAfterAuth(); return;
+        }
+      } catch(e) { /* fallback local */ }
+      if (user === 'admin' && pass === 'monitoreoc31') {
+        state.user = { role:'admin', name:'José Luis Mayo Galeana', email:'admin@oxylab.local' };
+        state.name='José Luis'; persistSessionUser(state.user); save(); hideAuth(); proceedAfterAuth();
+      } else {
+        ui.adminError.textContent='Usuario o contraseña incorrectos.';
+      }
+    });
+  }
   // ---------- INSTALL (PWA) ----------
   let deferredPrompt = null;
   const installBanner = $("#installBanner");

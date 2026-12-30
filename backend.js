@@ -25,22 +25,19 @@
     return j;
   }
 
-  // Supabase (minimal client via REST)
-  function sbHeaders() {
-    return { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + (state.token || cfg.anonKey), 'Content-Type': 'application/json' };
+  function sbHeaders(token) {
+    return { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + (token || state.token || cfg.anonKey), 'Content-Type': 'application/json' };
   }
   async function sb(path, opts={}) {
-    const r = await fetch(cfg.url + path, { ...opts, headers: { ...sbHeaders(), ...(opts.headers||{}) } });
+    const r = await fetch(cfg.url + path, { ...opts, headers: { ...sbHeaders(opts.token), ...(opts.headers||{}) } });
     const j = await r.json().catch(()=> ({}));
     if (!r.ok) throw new Error(j.error_description || j.message || j.error || 'Error Supabase');
     return j;
   }
 
   async function init() {
-    // preference: LAN/php first when on local host
     if (isLocalHost() && await tryPHP()) { state.mode = 'php'; return state.mode; }
     if (cfg.enabled && cfg.url && cfg.anonKey && !cfg.url.includes('TU-PROYECTO')) { state.mode = 'supabase'; return state.mode; }
-    // if not local but php exists (deployed together), try
     if (await tryPHP()) { state.mode = 'php'; return state.mode; }
     state.mode = 'local';
     return state.mode;
@@ -52,25 +49,56 @@
       state.token = j.token; localStorage.setItem('oxylab_token', j.token); state.user = j.user; return j.user;
     }
     if (state.mode === 'supabase') {
-      // sign up/sign in with email+passwordless-like: use email as user; password derived (simple) for demo
       const email = payload.email.toLowerCase().trim();
-      const password = 'Oxylab!' + email; // demo password (for real use magic link/OTP)
+      const password = payload.password || ('Oxylab!' + email);
       let auth;
       try {
-        auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
-      } catch (e) {
-        // try sign up
-        auth = await sb('/auth/v1/signup', { method:'POST', body: JSON.stringify({email, password, data:{full_name: payload.last_name1+' '+payload.last_name2+' '+payload.first_name, grade_group: payload.grade_group, role:'student', last_name1:payload.last_name1,last_name2:payload.last_name2,first_name:payload.first_name}}) });
+        auth = await sb('/auth/v1/signup', { method:'POST', body: JSON.stringify({email, password, data:{full_name: payload.last_name1+' '+payload.last_name2+' '+payload.first_name, grade_group: payload.grade_group, role:'student', last_name1:payload.last_name1,last_name2:payload.last_name2,first_name:payload.first_name, username:payload.username}}) });
         if (!auth.access_token) {
           auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
         }
+      } catch (e) {
+        // maybe already exists -> try login
+        auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
       }
       state.token = auth.access_token; localStorage.setItem('oxylab_token', state.token);
       const userId = auth.user?.id;
-      // upsert profile
-      await sb('/rest/v1/profiles', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: JSON.stringify({id:userId, role:'student', last_name1:payload.last_name1,last_name2:payload.last_name2,first_name:payload.first_name, full_name: payload.last_name1+' '+payload.last_name2+' '+payload.first_name, grade_group:payload.grade_group, email, last_seen:new Date().toISOString()}) });
-      state.user = { id:userId, role:'student', last_name1:payload.last_name1,last_name2:payload.last_name2,first_name:payload.first_name, full_name: payload.last_name1+' '+payload.last_name2+' '+payload.first_name, grade_group:payload.grade_group, email };
+      const profile = {id:userId, role:'student', last_name1:payload.last_name1,last_name2:payload.last_name2,first_name:payload.first_name, full_name: payload.last_name1+' '+payload.last_name2+' '+payload.first_name, grade_group:payload.grade_group, email, username: payload.username||'', last_seen:new Date().toISOString()};
+      try { await sb('/rest/v1/profiles', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: JSON.stringify(profile) }); } catch(e) { /* ignore */ }
+      state.user = { id:userId, ...profile };
       return state.user;
+    }
+    return null;
+  }
+
+  async function loginStudent({ username, password }) {
+    if (state.mode === 'php') {
+      const j = await api('./api/auth.php?action=login_student', { method:'POST', body: JSON.stringify({username, password}) });
+      state.token = j.token; localStorage.setItem('oxylab_token', j.token); state.user = j.user; return j.user;
+    }
+    if (state.mode === 'supabase') {
+      // resolve username -> email via RPC (if exists) else assume username is email
+      let email = username;
+      if (!username.includes('@')) {
+        try {
+          const rows = await sb('/rest/v1/rpc/get_email_by_username', { method:'POST', body: JSON.stringify({uname: username}) });
+          if (typeof rows === 'string' && rows) email = rows;
+          else if (Array.isArray(rows) && rows[0]?.email) email = rows[0].email;
+          else if (rows?.email) email = rows.email;
+          else throw new Error('Usuario no encontrado.');
+        } catch(e) {
+          // fallback: try profiles query (may be blocked by RLS)
+          try {
+            const prof = await sb('/rest/v1/profiles?username=eq.' + encodeURIComponent(username) + '&select=email');
+            if (prof && prof[0]?.email) email = prof[0].email; else throw new Error('Usuario no encontrado.');
+          } catch(e2) { throw new Error('Usuario no encontrado.'); }
+        }
+      }
+      const auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
+      state.token = auth.access_token; localStorage.setItem('oxylab_token', state.token);
+      const prof = await sb('/rest/v1/profiles?id=eq.'+auth.user.id+'&select=*');
+      const p = prof[0] || { role:'student', email };
+      state.user = p; return p;
     }
     return null;
   }
@@ -81,7 +109,6 @@
       state.token = j.token; localStorage.setItem('oxylab_token', j.token); state.user = j.user; return j.user;
     }
     if (state.mode === 'supabase') {
-      // admin uses a normal supabase auth user with role admin in profiles
       const email = username.includes('@') ? username : 'admin@oxylab.local';
       const auth = await sb('/auth/v1/token?grant_type=password', { method:'POST', body: JSON.stringify({email, password}) });
       state.token = auth.access_token; localStorage.setItem('oxylab_token', state.token);
@@ -106,8 +133,7 @@
     if (state.mode === 'php') { await api('./api/progress.php', { method:'POST', body: JSON.stringify(progress) }); return true; }
     if (state.mode === 'supabase') {
       const body = { user_id: state.user.id, xp:progress.xp, streak:progress.streak, daily_xp:progress.dailyXp, daily_date:progress.dailyDate||null, goal:progress.goal, track:progress.track, lesson_index:progress.lessonIndex, completed:progress.completed||{}, activity:progress.activity||{}, updated_at:new Date().toISOString() };
-      await sb('/rest/v1/progress', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: JSON.stringify(body) });
-      return true;
+      await sb('/rest/v1/progress', { method:'POST', headers:{'Prefer':'resolution=merge-duplicates'}, body: JSON.stringify(body) }); return true;
     }
     return false;
   }
@@ -124,10 +150,7 @@
   }
   async function resetStudent(email) {
     if (state.mode === 'php') { await api('./api/admin.php?action=reset', { method:'POST', body: JSON.stringify({email}) }); return; }
-    if (state.mode === 'supabase') {
-      const prof = await sb('/rest/v1/profiles?email=eq.'+encodeURIComponent(email)+'&select=id'); const id=prof[0]?.id; if(!id) return;
-      await sb('/rest/v1/progress?user_id=eq.'+id, { method:'PATCH', body: JSON.stringify({xp:0,streak:0,daily_xp:0,daily_date:null,completed:{},activity:{}}) });
-    }
+    if (state.mode === 'supabase') { const prof = await sb('/rest/v1/profiles?email=eq.'+encodeURIComponent(email)+'&select=id'); const id=prof[0]?.id; if(!id) return; await sb('/rest/v1/progress?user_id=eq.'+id, { method:'PATCH', body: JSON.stringify({xp:0,streak:0,daily_xp:0,daily_date:null,completed:{},activity:{}}) }); }
   }
   async function deleteStudent(email) {
     if (state.mode === 'php') { await api('./api/admin.php?action=delete', { method:'POST', body: JSON.stringify({email}) }); return; }
@@ -138,5 +161,5 @@
     if (state.mode === 'supabase') { await sb('/rest/v1/progress?user_id=not.is.null', { method:'PATCH', body: JSON.stringify({xp:0,streak:0,daily_xp:0,daily_date:null,completed:{},activity:{}}) }); }
   }
 
-  window.OxyBackend = { state, init, registerStudent, loginAdmin, loadProgress, saveProgress, listStudents, resetStudent, deleteStudent, resetAll };
+  window.OxyBackend = { state, init, registerStudent, loginStudent, loginAdmin, loadProgress, saveProgress, listStudents, resetStudent, deleteStudent, resetAll };
 })();

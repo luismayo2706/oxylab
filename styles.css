@@ -346,3 +346,27 @@ body{font-family:'Outfit',system-ui,-apple-system,sans-serif;background:radial-g
   .install-banner-actions{width:100%}
   .install-banner-actions button{flex:1}
 }
+
+/* Theme identity (keep brand colors in both modes) */
+:root{ --brand-green:#6AF0B0; --brand-blue:#5AD7FF; --brand-ink:#0b1a1a; }
+[data-theme="light"]{ --accent:#1fb57a; --accent2:#1aa7d8; --panel-border:#d3e2de; }
+[data-theme="light"] .brand-accent{color:#17a86f}
+[data-theme="light"] .nav-btn.active{color:#0f5f45;background:rgba(31,181,122,.12);box-shadow:inset 0 0 0 1px rgba(31,181,122,.28)}
+[data-theme="light"] .progress-fill{background:linear-gradient(90deg,#2fd08f,#6AF0B0)}
+[data-theme="light"] .topbar{border-bottom:1px solid #d8e8e2}
+[data-theme="light"] .track-badge{background:rgba(31,181,122,.12);color:#169a67}
+[data-theme="light"] .btn-primary{background:linear-gradient(180deg,#34d89a,#1fb57a);color:#063a2a;box-shadow:0 8px 18px rgba(31,181,122,.22)}
+[data-theme="light"] .btn-primary:hover{filter:brightness(1.03)}
+[data-theme="light"] .xp-pill .xp-gem{color:#1398c7}
+[data-theme="light"] .path-node.active .node-dot{background:rgba(26,167,216,.12);border-color:#1aa7d8;color:#138bb5;box-shadow:0 0 0 5px rgba(26,167,216,.10)}
+[data-theme="light"] .path-node.done .node-dot{background:rgba(31,181,122,.12);border-color:#1fb57a;color:#179a67}
+
+/* Auth student login/register */
+.auth-subtabs{display:flex;gap:8px;margin-bottom:14px}
+.auth-subtab{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--panel-border);background:transparent;color:var(--muted);font-family:inherit;font-weight:700;cursor:pointer}
+.auth-subtab.active{background:rgba(106,240,176,.12);color:var(--text);border-color:rgba(106,240,176,.35)}
+[data-theme="light"] .auth-subtab.active{background:rgba(31,181,122,.10);color:#0f5f45;border-color:rgba(31,181,122,.35)}
+.link-btn{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.username-preview{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(106,240,176,.08);border:1px solid rgba(106,240,176,.20);font-size:13px;color:var(--muted)}
+.username-preview strong{color:var(--text)}
+[data-theme="light"] .username-preview{background:rgba(31,181,122,.08);border-color:rgba(31,181,122,.22)}

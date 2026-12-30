@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
 </head>
 <body>
   <div class="bg-glow bg-glow-a"></div>
@@ -39,24 +39,48 @@
       </div>
 
       <div id="authStudent">
-        <p class="muted tiny" style="margin-bottom:10px">Regístrate para entrar. Todos los campos son obligatorios.</p>
-        <label class="field-label">Apellido paterno</label>
-        <input id="regLast1" class="input" placeholder="Apellido paterno" maxlength="40" />
-        <label class="field-label">Apellido materno</label>
-        <input id="regLast2" class="input" placeholder="Apellido materno" maxlength="40" />
-        <label class="field-label">Nombre(s)</label>
-        <input id="regFirst" class="input" placeholder="Nombre(s)" maxlength="40" />
-        <label class="field-label">Grado y grupo</label>
-        <select id="regGroup" class="input">
-          <option value="">Selecciona tu grupo</option>
-          <option value="1°A">1°A</option>
-          <option value="2°A">2°A</option>
-          <option value="3°A">3°A</option>
-        </select>
-        <label class="field-label">Correo electrónico</label>
-        <input id="regEmail" class="input" type="email" placeholder="tucorreo@ejemplo.com" maxlength="80" />
-        <div class="auth-error" id="authError"></div>
-        <button class="btn-primary btn-full" id="btnStudentEnter">Entrar a Oxylab</button>
+        <div class="auth-subtabs">
+          <button class="auth-subtab active" id="stuTabLogin" type="button">Ingresar</button>
+          <button class="auth-subtab" id="stuTabRegister" type="button">Registrarme</button>
+        </div>
+
+        <div id="stuLoginBox">
+          <p class="muted tiny" style="margin-bottom:10px">Ingresa con tu usuario y contraseña.</p>
+          <label class="field-label">Usuario</label>
+          <input id="loginUser" class="input" placeholder="Ej. juan.perez" autocomplete="username" />
+          <label class="field-label">Contraseña</label>
+          <input id="loginPass" class="input" type="password" placeholder="Tu contraseña" autocomplete="current-password" />
+          <div class="auth-error" id="loginError"></div>
+          <button class="btn-primary btn-full" id="btnStudentLogin">Ingresar</button>
+          <p class="muted tiny" style="margin-top:10px;text-align:center">¿Primera vez? <button class="link-btn" id="goRegister" type="button">Crea tu cuenta</button></p>
+        </div>
+
+        <div id="stuRegisterBox" style="display:none">
+          <p class="muted tiny" style="margin-bottom:10px">Registro único. Después entrarás con tu usuario y contraseña.</p>
+          <label class="field-label">Apellido paterno</label>
+          <input id="regLast1" class="input" placeholder="Apellido paterno" maxlength="40" />
+          <label class="field-label">Apellido materno</label>
+          <input id="regLast2" class="input" placeholder="Apellido materno" maxlength="40" />
+          <label class="field-label">Nombre(s)</label>
+          <input id="regFirst" class="input" placeholder="Nombre(s)" maxlength="40" />
+          <label class="field-label">Grado y grupo</label>
+          <select id="regGroup" class="input">
+            <option value="">Selecciona tu grupo</option>
+            <option value="1°A">1°A</option>
+            <option value="2°A">2°A</option>
+            <option value="3°A">3°A</option>
+          </select>
+          <label class="field-label">Correo electrónico</label>
+          <input id="regEmail" class="input" type="email" placeholder="tucorreo@ejemplo.com" maxlength="80" />
+          <label class="field-label">Crea tu contraseña</label>
+          <input id="regPass" class="input" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+          <label class="field-label">Confirma tu contraseña</label>
+          <input id="regPass2" class="input" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" />
+          <div class="username-preview" id="usernamePreview">Tu usuario será: <strong id="usernamePreviewValue">nombre.apellido</strong></div>
+          <div class="auth-error" id="authError"></div>
+          <button class="btn-primary btn-full" id="btnStudentRegister">Crear cuenta</button>
+          <p class="muted tiny" style="margin-top:10px;text-align:center">¿Ya tienes cuenta? <button class="link-btn" id="goLogin" type="button">Ingresa aquí</button></p>
+        </div>
       </div>
 
       <div id="authAdmin" style="display:none">
@@ -68,7 +92,7 @@
         <div class="auth-error" id="adminError"></div>
         <button class="btn-primary btn-full" id="btnAdminEnter">Ingresar como administrador</button>
       </div>
-      <div class="auth-note muted tiny">Tus datos se guardan en este dispositivo.</div>
+      <div class="auth-note muted tiny">Tus datos se guardan de forma segura.</div>
     </div>
   </div>
 
@@ -455,10 +479,10 @@
   </div>
 
   <canvas id="confetti" class="confetti"></canvas>
-  <script src="supabase/config.js?v=35"></script>
-  <script src="backend.js?v=35"></script>
-  <script src="lessons.js?v=35"></script>
-  <script src="app.js?v=35"></script>
+  <script src="supabase/config.js?v=36"></script>
+  <script src="backend.js?v=36"></script>
+  <script src="lessons.js?v=36"></script>
+  <script src="app.js?v=36"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
