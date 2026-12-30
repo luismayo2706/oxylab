@@ -836,8 +836,11 @@
   $("#admSearch")?.addEventListener("input", renderAdmin);
   $("#admFilterGroup")?.addEventListener("change", renderAdmin);
   $("#admSort")?.addEventListener("change", renderAdmin);
-  $("#btnResetAll")?.addEventListener("click", () => {
+    #btnResetAll?.addEventListener("click", async () => {
     if (!confirm('¿Reiniciar ajustes/progreso de TODOS los alumnos?')) return;
+    if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+      try { await OxyBackend.resetAll(); } catch(e){ alert(e.message||'Error al reiniciar'); }
+    }
     const reg = getRegistry().map(r => ({...r, xp:0, streak:0, dailyXp:0, completed:{}, activity:{}, completedCount:0}));
     setRegistry(reg);
     if (state.user?.role !== 'admin') { state.xp=0; state.streak=0; state.dailyXp=0; state.completed={}; state.activity={}; save(); }
@@ -1210,7 +1213,7 @@
     $("#admActiveToday").textContent = activeToday;
 
     // charts
-    const groups = ["1?A","2?A","3?A"];
+    const groups = ["1°A","2°A","3°A"];
     const gCounts = groups.map(g => reg.filter(r=>r.gradeGroup===g).length);
     const gXp = groups.map(g => { const rs=reg.filter(r=>r.gradeGroup===g); return rs.length? Math.round(rs.reduce((a,r)=>a+(r.xp||0),0)/rs.length):0; });
     drawBarChart($("#chartGroups"), groups, gCounts, ["#5AD7FF","#6AF0B0","#ffd37a"]);
@@ -1235,19 +1238,24 @@
       </tr>`;
     }).join('') || `<tr><td colspan="8" class="muted">No hay alumnos registrados.</td></tr>`;
 
-    tbody.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
+    tbody.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', async () => {
       const email = btn.dataset.email;
       if (btn.dataset.act === 'reset-progress') {
-        if (!confirm(`?Reiniciar progreso de ${email}?`)) return;
+        if (!confirm(¿Reiniciar progreso de ?)) return;
+        if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+          try { await OxyBackend.resetStudent(email); } catch(e){ alert(e.message||'Error'); }
+        }
         const reg2 = getRegistry();
         const rec = reg2.find(x => (x.email||'').toLowerCase()===email.toLowerCase());
         if (rec) { rec.xp=0; rec.streak=0; rec.dailyXp=0; rec.completed={}; rec.activity={}; rec.completedCount=0; setRegistry(reg2); }
-        // if current session is same student
         if (state.user?.email?.toLowerCase()===email.toLowerCase()) { state.xp=0; state.streak=0; state.dailyXp=0; state.completed={}; state.activity={}; save(); }
         renderAdmin(); renderAll();
       }
       if (btn.dataset.act === 'delete') {
-        if (!confirm(`?Eliminar registro de ${email}?`)) return;
+        if (!confirm(¿Eliminar registro de ?)) return;
+        if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+          try { await OxyBackend.deleteStudent(email); } catch(e){ alert(e.message||'Error'); }
+        }
         let reg2 = getRegistry().filter(x => (x.email||'').toLowerCase()!==email.toLowerCase());
         setRegistry(reg2);
         renderAdmin();
@@ -1266,7 +1274,7 @@
     const list = loadCustomLessons();
     const box = $("#admContentList");
     if (!box) return;
-    box.innerHTML = list.map((c,i)=>`<div class="content-item"><div><div class="ci-title">${escapeHtml(c.title)}</div><div class="ci-meta">${escapeHtml(c.track)} ? salida: ${escapeHtml(c.expected||'')}</div></div><button class="btn-mini danger" data-del-custom="${i}">Quitar</button></div>`).join('') || '<div class="muted tiny">No hay lecciones personalizadas.</div>';
+    box.innerHTML = list.map((c,i)=>`<div class="content-item"><div><div class="ci-title">${escapeHtml(c.title)}</div><div class="ci-meta">${escapeHtml(c.track)} · salida: ${escapeHtml(c.expected||'')}</div></div><button class="btn-mini danger" data-del-custom="${i}">Quitar</button></div>`).join('') || '<div class="muted tiny">No hay lecciones personalizadas.</div>';
     box.querySelectorAll('[data-del-custom]').forEach(b=>b.addEventListener('click',()=>{
       const l = loadCustomLessons(); const removed = l[Number(b.dataset.delCustom)];
       l.splice(Number(b.dataset.delCustom),1); saveCustomLessons(l);
