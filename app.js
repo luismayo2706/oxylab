@@ -1060,17 +1060,310 @@
     }
   }
 
+  function exportCSV() {
+    const reg = getRegistry();
+    const today = new Date().toLocaleString('es-MX');
+    const total = reg.length;
+    const avgXp = total ? Math.round(reg.reduce((a,r)=>a+(r.xp||0),0)/total) : 0;
+    const avgDone = total ? Math.round(reg.reduce((a,r)=>a+(r.completedCount||0),0)/total) : 0;
+    const rows = reg.map((r,i)=>`<tr>
+      <td>${i+1}</td><td>${escapeHtml(r.lastName1||'')}</td><td>${escapeHtml(r.lastName2||'')}</td><td>${escapeHtml(r.firstName||'')}</td>
+      <td>${escapeHtml(r.nameFull||'')}</td><td>${escapeHtml(r.gradeGroup||'')}</td><td>${escapeHtml(r.email||'')}</td>
+      <td style="text-align:right">${r.xp||0}</td><td style="text-align:right">${r.completedCount||0}</td><td style="text-align:right">${r.streak||0}</td>
+      <td>${escapeHtml((r.lastSeen||'').slice(0,19).replace('T',' '))}</td>
+    </tr>`).join('');
+    const html = `<!doctype html><html><head><meta charset="UTF-8">
+    <style>
+      body{font-family:Calibri,Arial,sans-serif;font-size:12px;color:#1a2b3c}
+      .title{font-size:20px;font-weight:bold;color:#0f6a4f;margin:0}
+      .sub{color:#567;margin:2px 0 12px 0}
+      .kpis{margin:10px 0 16px 0}
+      .kpis td{padding:8px 14px;border:1px solid #cfe0d8;background:#f3fbf7;font-weight:bold}
+      .kpis .lbl{font-size:10px;color:#567;font-weight:normal;display:block}
+      table.data{border-collapse:collapse;width:100%}
+      table.data th{background:#0f6a4f;color:#fff;padding:10px 8px;border:1px solid #0b5a42;text-align:left;font-size:11px}
+      table.data td{padding:8px;border:1px solid #d7e3df}
+      table.data tr:nth-child(even){background:#f7fbfa}
+      .foot{margin-top:10px;color:#678;font-size:10px}
+    </style></head><body>
+    <p class="title">Oxylab ? Reporte de avances de alumnos</p>
+    <p class="sub">Generado: ${escapeHtml(today)} | Administrador: Jos? Luis Mayo Galeana</p>
+    <table class="kpis"><tr>
+      <td><span class="lbl">Alumnos registrados</span>${total}</td>
+      <td><span class="lbl">XP promedio</span>${avgXp}</td>
+      <td><span class="lbl">Lecciones promedio</span>${avgDone}</td>
+      <td><span class="lbl">Plataforma</span>Oxylab</td>
+    </tr></table>
+    <table class="data">
+      <thead><tr><th>#</th><th>Apellido paterno</th><th>Apellido materno</th><th>Nombre(s)</th><th>Nombre completo</th><th>Grupo</th><th>Correo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>?ltimo acceso</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="11">Sin registros</td></tr>'}</tbody>
+    </table>
+    <p class="foot">Oxylab ? Reporte generado autom?ticamente ? ${escapeHtml(today)}</p>
+    </body></html>`;
+    const blob = new Blob(["\uFEFF"+html], {type:"application/vnd.ms-excel;charset=utf-8;"});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "oxylab_avances_alumnos.xls"; a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportPDF() {
+    const reg = getRegistry();
+    const today = new Date().toLocaleString('es-MX');
+    const total = reg.length;
+    const avgXp = total ? Math.round(reg.reduce((a,r)=>a+(r.xp||0),0)/total) : 0;
+    const avgDone = total ? Math.round(reg.reduce((a,r)=>a+(r.completedCount||0),0)/total) : 0;
+    const top = [...reg].sort((a,b)=>(b.xp||0)-(a.xp||0))[0];
+    const rows = reg.map((r,i) => `<tr>
+      <td class="n">${i+1}</td>
+      <td><div class="name">${escapeHtml(r.nameFull||'')}</div><div class="mail">${escapeHtml(r.email||'')}</div></td>
+      <td><span class="group">${escapeHtml(r.gradeGroup||'')}</span></td>
+      <td class="num">${r.xp||0}</td>
+      <td class="num">${r.completedCount||0}</td>
+      <td class="num">${r.streak||0}</td>
+      <td>${escapeHtml((r.lastSeen||'').slice(0,16).replace('T',' '))}</td>
+    </tr>`).join('');
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Reporte Oxylab</title>
+    <style>
+      @page{size:A4;margin:18mm}
+      *{box-sizing:border-box}
+      body{font-family:Inter,Arial,sans-serif;margin:0;color:#16283a;background:#fff}
+      .header{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px;background:linear-gradient(135deg,#0f2a2a,#163b3a);color:#fff;border-radius:14px}
+      .brand{font-size:28px;font-weight:800;letter-spacing:-.5px}.brand span{color:#6AF0B0}
+      .sub{color:#b8d6cf;margin-top:6px;font-size:12px}
+      .meta{text-align:right;font-size:11px;color:#cfe7df;line-height:1.7}
+      .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+      .kpi{padding:14px 16px;border:1px solid #d9e8e3;border-radius:12px;background:#f6fbfa}
+      .kpi .lbl{font-size:10px;color:#5c7488;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+      .kpi .val{font-size:26px;font-weight:800;color:#103a34;margin-top:6px}
+      .section{margin:18px 0 10px;font-size:13px;font-weight:800;color:#163b3a}
+      table{width:100%;border-collapse:collapse;font-size:11px}
+      th{background:#163b3a;color:#fff;padding:10px 8px;text-align:left;font-size:10px;letter-spacing:.4px;text-transform:uppercase}
+      td{padding:9px 8px;border-bottom:1px solid #e3ecea;vertical-align:middle}
+      tr:nth-child(even){background:#f8fcfb}
+      .n{color:#6b8296;width:28px}.num{text-align:right;font-weight:700;color:#123}.name{font-weight:700;color:#16283a}.mail{font-size:10px;color:#6b8296;margin-top:2px}
+      .group{display:inline-block;padding:4px 8px;border-radius:999px;background:#eaf7f1;color:#1b6a52;font-weight:700;font-size:10px}
+      .footer{margin-top:18px;padding-top:10px;border-top:1px solid #dbe7e3;display:flex;justify-content:space-between;font-size:10px;color:#6b8296}
+      @media print{.no-print{display:none}}
+    </style></head><body>
+    <div class="header">
+      <div><div class="brand">Oxy<span>lab</span></div><div class="sub">Reporte profesional de avances de alumnos</div></div>
+      <div class="meta"><div><b>Administrador:</b> Jos? Luis Mayo Galeana</div><div><b>Generado:</b> ${escapeHtml(today)}</div><div><b>Plataforma:</b> Oxylab</div></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Alumnos registrados</div><div class="val">${total}</div></div>
+      <div class="kpi"><div class="lbl">XP promedio</div><div class="val">${avgXp}</div></div>
+      <div class="kpi"><div class="lbl">Lecciones promedio</div><div class="val">${avgDone}</div></div>
+      <div class="kpi"><div class="lbl">Mejor alumno (XP)</div><div class="val" style="font-size:16px">${escapeHtml(top?.nameFull || '-')}</div></div>
+    </div>
+    <div class="section">Detalle de alumnos</div>
+    <table><thead><tr><th>#</th><th>Alumno</th><th>Grupo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>?ltimo acceso</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="7">Sin registros</td></tr>'}</tbody></table>
+    <div class="footer"><span>Oxylab ? Sistema de aprendizaje de programaci?n</span><span>Documento generado autom?ticamente</span></div>
+    <script>window.onload=()=>window.print()<\/script></body></html>`;
+    const w = window.open('', '_blank');
+    w.document.write(html); w.document.close();
+  }
+
+
+  // ---------- RESTORED FUNCTIONS ----------
+  function fullStudentName(u) {
+    if (!u) return "";
+    return [u.lastName1, u.lastName2, u.firstName].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+  }
+
+  function getRegistry() { return loadRegistry(); }
+
+  function setRegistry(reg) { saveRegistry(reg); }
+
+  function logout() {
+    state.user = null;
+    save();
+    showAuth();
+  }
+
+  async function renderAdmin() {
+    if (!state.user || state.user.role !== 'admin') return;
+    let reg = getRegistry();
+    if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+      try { const remote = await OxyBackend.listStudents(); if (Array.isArray(remote)) reg = remote; } catch(e){ console.warn('admin remote:', e.message); }
+    }
+    const q = ($("#admSearch")?.value || "").toLowerCase().trim();
+    const gf = $("#admFilterGroup")?.value || "";
+    const sort = $("#admSort")?.value || "name";
+    let rows = reg.slice();
+    if (q) rows = rows.filter(r => ((r.nameFull||'')+' '+(r.email||'')).toLowerCase().includes(q));
+    if (gf) rows = rows.filter(r => r.gradeGroup === gf);
+    rows.sort((a,b)=>{
+      if (sort==='xp') return (b.xp||0)-(a.xp||0);
+      if (sort==='done') return (b.completedCount||0)-(a.completedCount||0);
+      if (sort==='recent') return String(b.lastSeen||'').localeCompare(String(a.lastSeen||''));
+      return String(a.nameFull||'').localeCompare(String(b.nameFull||''));
+    });
+    // KPIs
+    const total = reg.length;
+    const avgXp = total ? Math.round(reg.reduce((a,r)=>a+(r.xp||0),0)/total) : 0;
+    const avgDone = total ? Math.round(reg.reduce((a,r)=>a+(r.completedCount||0),0)/total) : 0;
+    const today = todayStr();
+    const activeToday = reg.filter(r => (r.lastSeen||'').slice(0,10) === today || r.dailyDate === today).length;
+    $("#admTotal").textContent = total;
+    $("#admAvgXp").textContent = avgXp;
+    $("#admAvgDone").textContent = avgDone;
+    $("#admActiveToday").textContent = activeToday;
+
+    // charts
+    const groups = ["1?A","2?A","3?A"];
+    const gCounts = groups.map(g => reg.filter(r=>r.gradeGroup===g).length);
+    const gXp = groups.map(g => { const rs=reg.filter(r=>r.gradeGroup===g); return rs.length? Math.round(rs.reduce((a,r)=>a+(r.xp||0),0)/rs.length):0; });
+    drawBarChart($("#chartGroups"), groups, gCounts, ["#5AD7FF","#6AF0B0","#ffd37a"]);
+    drawBarChart($("#chartGroupXp"), groups, gXp, ["#b59bff","#ff9b7a","#7fe7ff"]);
+
+    // table
+    const tbody = $("#admTbody");
+    tbody.innerHTML = rows.map(r => {
+      const last = r.lastSeen ? new Date(r.lastSeen).toLocaleString('es-MX') : '-';
+      return `<tr>
+        <td>${escapeHtml(r.nameFull||'')}</td>
+        <td>${escapeHtml(r.gradeGroup||'')}</td>
+        <td>${escapeHtml(r.email||'')}</td>
+        <td>${r.xp||0}</td>
+        <td>${r.completedCount||0}</td>
+        <td>${r.streak||0}</td>
+        <td>${escapeHtml(last)}</td>
+        <td><div class="row-actions">
+          <button class="btn-mini" data-act="reset-progress" data-email="${escapeHtml(r.email||'')}">Reiniciar progreso</button>
+          <button class="btn-mini danger" data-act="delete" data-email="${escapeHtml(r.email||'')}">Eliminar</button>
+        </div></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="8" class="muted">No hay alumnos registrados.</td></tr>`;
+
+    tbody.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      if (btn.dataset.act === 'reset-progress') {
+        if (!confirm(`?Reiniciar progreso de ${email}?`)) return;
+        const reg2 = getRegistry();
+        const rec = reg2.find(x => (x.email||'').toLowerCase()===email.toLowerCase());
+        if (rec) { rec.xp=0; rec.streak=0; rec.dailyXp=0; rec.completed={}; rec.activity={}; rec.completedCount=0; setRegistry(reg2); }
+        // if current session is same student
+        if (state.user?.email?.toLowerCase()===email.toLowerCase()) { state.xp=0; state.streak=0; state.dailyXp=0; state.completed={}; state.activity={}; save(); }
+        renderAdmin(); renderAll();
+      }
+      if (btn.dataset.act === 'delete') {
+        if (!confirm(`?Eliminar registro de ${email}?`)) return;
+        let reg2 = getRegistry().filter(x => (x.email||'').toLowerCase()!==email.toLowerCase());
+        setRegistry(reg2);
+        renderAdmin();
+      }
+    }));
+
+    renderContentAdmin();
+  }
+
+  function renderContentAdmin(){
+    const sel = $("#admContentTrack");
+    if (sel && !sel.dataset.ready) {
+      sel.innerHTML = TRACKS.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+      sel.dataset.ready = '1';
+    }
+    const list = loadCustomLessons();
+    const box = $("#admContentList");
+    if (!box) return;
+    box.innerHTML = list.map((c,i)=>`<div class="content-item"><div><div class="ci-title">${escapeHtml(c.title)}</div><div class="ci-meta">${escapeHtml(c.track)} ? salida: ${escapeHtml(c.expected||'')}</div></div><button class="btn-mini danger" data-del-custom="${i}">Quitar</button></div>`).join('') || '<div class="muted tiny">No hay lecciones personalizadas.</div>';
+    box.querySelectorAll('[data-del-custom]').forEach(b=>b.addEventListener('click',()=>{
+      const l = loadCustomLessons(); const removed = l[Number(b.dataset.delCustom)];
+      l.splice(Number(b.dataset.delCustom),1); saveCustomLessons(l);
+      if (removed) { const arr = LESSONS[removed.track]||[]; LESSONS[removed.track]=arr.filter(x=>x.id!==removed.id); }
+      renderContentAdmin(); renderAll();
+    }));
+  }
+
+  function saveCustomLessons(list){ localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); }
+
+  function loadCustomLessons(){ try { return JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]'); } catch { return []; } }
+
+  function loadCustomLessonsIntoTracks(){
+    const list = loadCustomLessons();
+    list.forEach(c => {
+      if (!LESSONS[c.track]) LESSONS[c.track] = [];
+      if (LESSONS[c.track].some(l=>l.id===c.id)) return;
+      LESSONS[c.track].push({id:c.id, module:"Módulo personalizado", title:c.title, sub:"Lección agregada por el administrador", xp:20,
+        content:`<h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.task)}</p>`,
+        task:escapeHtml(c.task), starter:"// tu solución\n", hints:["Sigue la instrucción."], solution:"",
+        tests:[{name:"Salida esperada", type:"output", expected:c.expected, hint:`Debe mostrar: ${c.expected}`}]});
+    });
+  }
+
+  function addCustomLesson(){
+    const track = $("#admContentTrack").value;
+    const title = $("#admContentTitle").value.trim();
+    const task = $("#admContentTask").value.trim();
+    const expected = $("#admContentExpected").value.trim();
+    if(!title || !task || !expected){ alert('Completa título, tarea y salida esperada.'); return; }
+    const list = loadCustomLessons();
+    const id = 'custom-' + Date.now();
+    list.push({id, track, title, task, expected});
+    saveCustomLessons(list);
+    // also inject into live LESSONS so it appears
+    const lesson = {id, module:"Módulo personalizado", title, sub:"Lección agregada por el administrador", xp:20,
+      content:`<h3>${escapeHtml(title)}</h3><p>${escapeHtml(task)}</p>`,
+      task:escapeHtml(task), starter:"// tu solución\n", hints:["Sigue la instrucción."], solution:"",
+      tests:[{name:"Salida esperada", type:"output", expected:expected, hint:`Debe mostrar: ${expected}`}]};
+    if (!LESSONS[track]) LESSONS[track]=[];
+    LESSONS[track].push(lesson);
+    $("#admContentTitle").value=''; $("#admContentTask").value=''; $("#admContentExpected").value='';
+    renderContentAdmin(); renderAll();
+    alert('Lección agregada.');
+  }
+
   // ---------- INIT ----------
   async function init() {
-    loadCustomLessonsIntoTracks();
-    if (window.OxyBackend) { try { await OxyBackend.init(); console.log('Oxylab backend:', OxyBackend.state.mode); const lbl=document.getElementById('backendModeLabel'); if(lbl){ const m=OxyBackend.state.mode; lbl.textContent = m==='php'?'Modo: PHP + MySQL (LAN)': m==='supabase'?'Modo: Supabase (Web/App)':'Modo local (sin backend)'; } } catch(e) { console.warn('backend init', e); } }
-    setupAuth();
-    applyTheme();
-    if (!state.user) { showAuth(); return; }
-    if (!state.onboarded && state.user.role !== "admin") { setupOnboarding(); if (state.user?.firstName) ui.obName.value = state.user.firstName; ui.onboarding.classList.remove("hidden"); return; }
-    showApp();
-    if (state.user?.role === 'admin') switchView('admin');
+    try { loadCustomLessonsIntoTracks(); } catch(e) { console.warn(e); }
+    try { applyTheme(); } catch(e) { console.warn(e); }
+    try { setupAuth(); } catch(e) { console.error('setupAuth error', e); const el=document.getElementById('loginError'); if(el) el.textContent='Error al iniciar sesión: '+(e?.message||e); }
+    try {
+      if (window.OxyBackend) {
+        const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), 2500));
+        await Promise.race([OxyBackend.init(), timeout]).catch(e=>console.warn('backend init', e));
+        console.log('Oxylab backend:', OxyBackend.state.mode);
+        const lbl=document.getElementById('backendModeLabel');
+        if(lbl){ const m=OxyBackend.state.mode; lbl.textContent = m==='php'?'Modo: PHP + MySQL (LAN)': m==='supabase'?'Modo: Supabase (Web/App)':'Modo local (sin backend)'; }
+      }
+    } catch(e) { console.warn('backend init', e); }
+    try {
+      if (!state.user) { showAuth(); return; }
+      if (!state.onboarded && state.user.role !== "admin") { setupOnboarding(); if (state.user?.firstName) ui.obName.value = state.user.firstName; ui.onboarding.classList.remove("hidden"); return; }
+      showApp();
+      if (state.user?.role === 'admin') switchView('admin');
+    } catch (e) {
+      console.error('Oxylab init error:', e);
+      const el = document.getElementById('loginError');
+      if (el) el.textContent = 'Error al iniciar: ' + (e && e.message ? e.message : e);
+      showAuth();
+    }
   }
   init();
+
+  // Failsafe: ensure auth tabs work even if init failed
+  try {
+    window.__failsafe = 'ran';
+    const aS = document.getElementById('authTabStudent');
+    const aA = document.getElementById('authTabAdmin');
+    const sBox = document.getElementById('authStudent');
+    const aBox = document.getElementById('authAdmin');
+    if (aS && aA && sBox && aBox) {
+      aS.addEventListener('click', () => { aS.classList.add('active'); aA.classList.remove('active'); sBox.style.display=''; aBox.style.display='none'; });
+      aA.addEventListener('click', () => { aA.classList.add('active'); aS.classList.remove('active'); aBox.style.display=''; sBox.style.display='none'; });
+    }
+    const stL = document.getElementById('stuTabLogin');
+    const stR = document.getElementById('stuTabRegister');
+    const stLBox = document.getElementById('stuLoginBox');
+    const stRBox = document.getElementById('stuRegisterBox');
+    const goR = document.getElementById('goRegister');
+    const goL = document.getElementById('goLogin');
+    function showL(){ if(stL)stL.classList.add('active'); if(stR)stR.classList.remove('active'); if(stLBox)stLBox.style.display=''; if(stRBox)stRBox.style.display='none'; }
+    function showR(){ if(stR)stR.classList.add('active'); if(stL)stL.classList.remove('active'); if(stRBox)stRBox.style.display=''; if(stLBox)stLBox.style.display='none'; }
+    if(stL) stL.addEventListener('click', showL);
+    if(stR) stR.addEventListener('click', showR);
+    if(goR) goR.addEventListener('click', showR);
+    if(goL) goL.addEventListener('click', showL);
+  } catch(e) { console.error('failsafe auth', e); }
 })();
 
