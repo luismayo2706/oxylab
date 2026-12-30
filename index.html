@@ -25,16 +25,17 @@
   <!-- AUTH / REGISTRO -->
   <div class="modal" id="authScreen">
     <div class="modal-card auth-card">
-      <div class="auth-brand">
-        <div class="modal-mascot"><img src="icon.svg" class="logo-img" alt="Oxy"></div>
-        <div>
-          <h2>Oxy<span class="brand-accent">lab</span></h2>
-          <p class="muted">Plataforma de aprendizaje de programación</p>
+      <div class="auth-brand auth-brand-pro">
+        <div class="auth-logo-wrap" aria-hidden="true"><img src="icon.svg" class="auth-logo-img" alt="Oxylab"></div>
+        <div class="auth-brand-text">
+          <p class="auth-kicker">Plataforma educativa</p>
+          <h1 class="auth-title">Oxy<span class="brand-accent">lab</span></h1>
+          <p class="auth-subtitle">Aprende a programar paso a paso</p>
         </div>
       </div>
 
-      <div class="auth-tabs">
-        <button class="auth-tab active" data-auth="student" id="authTabStudent">Alumno</button>
+      <div class="auth-tabs auth-tabs-pro">
+        <button class="auth-tab active" data-auth="student" id="authTabStudent">Soy alumno</button>
         <button class="auth-tab" data-auth="admin" id="authTabAdmin">Profesor / Admin</button>
       </div>
 
@@ -109,6 +110,7 @@
         <button class="btn-primary btn-full" id="btnAdminEnter">Ingresar como administrador</button>
       </div>
       <div class="auth-note muted tiny">Tus datos se guardan de forma segura.</div>
+      <div class="auth-credit">Desarrollo: <strong>Ing. José Luis Mayo Galeana</strong></div>
     </div>
   </div>
 
@@ -470,7 +472,10 @@
     </main>
 
     <footer class="footer">
-      <span>Oxylab · aprende practicando</span>
+      <div class="footer-left">
+        <span>Oxylab · aprende practicando</span>
+        <span class="muted">Desarrollado por el Ing. José Luis Mayo Galeana</span>
+      </div>
       <span class="muted" id="backendModeLabel">Progreso guardado localmente</span>
     </footer>
   </div>
@@ -487,7 +492,7 @@
     <div class="install-banner-icon"><img src="icons/icon.svg" alt="Oxylab" width="36" height="36"></div>
     <div class="install-banner-text">
       <strong>Instala Oxylab en tu dispositivo</strong>
-      <span id="installBannerMsg">?sala como app en tu celular o tablet, incluso sin conexión.</span>
+      <span id="installBannerMsg">Úsala como app en tu celular o tablet, incluso sin conexión.</span>
     </div>
     <div class="install-banner-actions">
       <button class="btn-primary" id="btnInstallBanner">Instalar</button>
