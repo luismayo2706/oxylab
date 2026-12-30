@@ -1048,7 +1048,9 @@
       alert("Para instalar en iPhone/iPad:\n1. Toca Compartir (⬆)\n2. Elige 'Agregar a pantalla de inicio'\n3. Confirma 'Agregar'");
       return;
     }
-    showInstallBanner("Para instalar: abre el menú del navegador y elige 'Instalar app' o 'Agregar a pantalla de inicio'.", false);
+    const msg = "Para instalar en Windows/Mac/Linux: usa el ícono de instalar en la barra de direcciones o el menú del navegador (Instalar app / Crear acceso directo).";
+    showInstallBanner(msg, false);
+    alert(msg);
   }
   if (ui.btnInstall) ui.btnInstall.addEventListener("click", triggerInstall);
   if (btnInstallBanner) btnInstallBanner.addEventListener("click", triggerInstall);
