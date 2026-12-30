@@ -836,7 +836,7 @@
   $("#admSearch")?.addEventListener("input", renderAdmin);
   $("#admFilterGroup")?.addEventListener("change", renderAdmin);
   $("#admSort")?.addEventListener("change", renderAdmin);
-    #btnResetAll?.addEventListener("click", async () => {
+    $("#btnResetAll")?.addEventListener("click", async () => {
     if (!confirm('¿Reiniciar ajustes/progreso de TODOS los alumnos?')) return;
     if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
       try { await OxyBackend.resetAll(); } catch(e){ alert(e.message||'Error al reiniciar'); }
@@ -1241,7 +1241,7 @@
     tbody.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', async () => {
       const email = btn.dataset.email;
       if (btn.dataset.act === 'reset-progress') {
-        if (!confirm(¿Reiniciar progreso de ?)) return;
+        if (!confirm(`¿Reiniciar progreso de ${email}?`)) return;
         if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
           try { await OxyBackend.resetStudent(email); } catch(e){ alert(e.message||'Error'); }
         }
@@ -1252,7 +1252,7 @@
         renderAdmin(); renderAll();
       }
       if (btn.dataset.act === 'delete') {
-        if (!confirm(¿Eliminar registro de ?)) return;
+        if (!confirm(`¿Eliminar registro de ${email}?`)) return;
         if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
           try { await OxyBackend.deleteStudent(email); } catch(e){ alert(e.message||'Error'); }
         }
