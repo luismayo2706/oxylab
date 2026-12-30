@@ -1,4 +1,4 @@
-﻿-- Oxylab Supabase schema (web + app)
+-- Oxylab Supabase schema (web + app)
 -- Run in Supabase SQL Editor
 
 create table if not exists public.profiles (
