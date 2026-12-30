@@ -370,3 +370,7 @@ body{font-family:'Outfit',system-ui,-apple-system,sans-serif;background:radial-g
 .username-preview{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(106,240,176,.08);border:1px solid rgba(106,240,176,.20);font-size:13px;color:var(--muted)}
 .username-preview strong{color:var(--text)}
 [data-theme="light"] .username-preview{background:rgba(31,181,122,.08);border-color:rgba(31,181,122,.22)}
+
+/* bottom nav icon fix */
+.bnav-ico{display:flex;align-items:center;justify-content:center}
+.bnav-ico svg{display:block}

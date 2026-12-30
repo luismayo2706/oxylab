@@ -1,4 +1,4 @@
-const CACHE = 'oxylab-v36';
+const CACHE = 'oxylab-v37';
 const ASSETS = [
   './',
   './index.html',

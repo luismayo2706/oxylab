@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=37" />
 </head>
 <body>
   <div class="bg-glow bg-glow-a"></div>
@@ -460,10 +460,11 @@
   </div>
 
   <nav class="bottom-nav" id="bottomNav" style="display:none">
-    <button class="bnav active" data-nav="learn"><span class="bnav-ico">?</span><span>Inicio</span></button>
-    <button class="bnav" data-nav="dashboard"><span class="bnav-ico">?</span><span>Panel</span></button>
-    <button class="bnav" data-nav="routes"><span class="bnav-ico">?</span><span>Rutas</span></button>
-    <button class="bnav" data-nav="profile"><span class="bnav-ico">?</span><span>Perfil</span></button>
+    <button class="bnav active" data-nav="learn"><span class="bnav-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><span>Inicio</span></button>
+    <button class="bnav" data-nav="dashboard"><span class="bnav-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span><span>Panel</span></button>
+    <button class="bnav" data-nav="routes"><span class="bnav-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="8" cy="18" r="2"/><path d="M8 7l8 4M16 13l-6 4"/></svg></span><span>Rutas</span></button>
+    <button class="bnav" data-nav="practice"><span class="bnav-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span><span>Retos</span></button>
+    <button class="bnav" data-nav="profile"><span class="bnav-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></span><span>Perfil</span></button>
   </nav>
 
   <div class="install-banner hidden" id="installBanner">
@@ -479,10 +480,10 @@
   </div>
 
   <canvas id="confetti" class="confetti"></canvas>
-  <script src="supabase/config.js?v=36"></script>
-  <script src="backend.js?v=36"></script>
-  <script src="lessons.js?v=36"></script>
-  <script src="app.js?v=36"></script>
+  <script src="supabase/config.js?v=37"></script>
+  <script src="backend.js?v=37"></script>
+  <script src="lessons.js?v=37"></script>
+  <script src="app.js?v=37"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
