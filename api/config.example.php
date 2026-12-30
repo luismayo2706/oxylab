@@ -1,5 +1,6 @@
 ﻿<?php
-// Oxylab API config (AppServ / LAN)
+// Copia este archivo como config.php y ajusta tus credenciales locales.
+// NO subas config.php con contraseñas reales a un repo público.
 declare(strict_types=1);
 
 return [
@@ -11,6 +12,5 @@ return [
   'admin_pass' => 'monitoreoc31',
   'admin_name' => 'José Luis Mayo Galeana',
   'admin_email' => 'admin@oxylab.local',
-  // Change this in production
-  'app_secret' => 'oxylab_local_secret_change_me'
+  'app_secret' => 'cambia_este_secreto'
 ];

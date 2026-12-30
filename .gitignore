@@ -5,3 +5,6 @@ android/
 ios/
 .vscode/
 *.log
+
+api/config.php
+
