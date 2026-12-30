@@ -15,11 +15,61 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body>
   <div class="bg-glow bg-glow-a"></div>
   <div class="bg-glow bg-glow-b"></div>
+
+  <!-- AUTH / REGISTRO -->
+  <div class="modal" id="authScreen">
+    <div class="modal-card auth-card">
+      <div class="auth-brand">
+        <div class="modal-mascot"><img src="icon.svg" class="logo-img" alt="Oxy"></div>
+        <div>
+          <h2>Oxy<span class="brand-accent">lab</span></h2>
+          <p class="muted">Plataforma de aprendizaje de programaci?n</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="student">Alumno</button>
+        <button class="auth-tab" data-auth="admin">Profesor / Admin</button>
+      </div>
+
+      <div id="authStudent">
+        <p class="muted tiny" style="margin-bottom:10px">Reg?strate para entrar. Todos los campos son obligatorios.</p>
+        <label class="field-label">Apellido paterno</label>
+        <input id="regLast1" class="input" placeholder="Apellido paterno" maxlength="40" />
+        <label class="field-label">Apellido materno</label>
+        <input id="regLast2" class="input" placeholder="Apellido materno" maxlength="40" />
+        <label class="field-label">Nombre(s)</label>
+        <input id="regFirst" class="input" placeholder="Nombre(s)" maxlength="40" />
+        <label class="field-label">Grado y grupo</label>
+        <select id="regGroup" class="input">
+          <option value="">Selecciona tu grupo</option>
+          <option value="1°A">1°A</option>
+          <option value="2°A">2°A</option>
+          <option value="3°A">3°A</option>
+        </select>
+        <label class="field-label">Correo electr?nico</label>
+        <input id="regEmail" class="input" type="email" placeholder="tucorreo@ejemplo.com" maxlength="80" />
+        <div class="auth-error" id="authError"></div>
+        <button class="btn-primary btn-full" id="btnStudentEnter">Entrar a Oxylab</button>
+      </div>
+
+      <div id="authAdmin" style="display:none">
+        <p class="muted tiny" style="margin-bottom:10px">Acceso exclusivo para el profesor administrador.</p>
+        <label class="field-label">Usuario</label>
+        <input id="adminUser" class="input" placeholder="Usuario" autocomplete="username" />
+        <label class="field-label">Contrase?a</label>
+        <input id="adminPass" class="input" type="password" placeholder="Contrase?a" autocomplete="current-password" />
+        <div class="auth-error" id="adminError"></div>
+        <button class="btn-primary btn-full" id="btnAdminEnter">Ingresar como administrador</button>
+      </div>
+      <div class="auth-note muted tiny">Tus datos se guardan en este dispositivo.</div>
+    </div>
+  </div>
 
   <!-- ONBOARDING -->
   <div class="modal" id="onboarding">
@@ -271,7 +321,7 @@
     <!-- PROFILE VIEW -->
     <main class="layout single" id="view-profile" style="display:none">
       <section class="panel">
-        <div class="panel-head"><div><div class="eyebrow">Perfil</div><h2 id="profileName">Tu perfil</h2><p class="muted">Tu progreso se guarda en este dispositivo.</p></div></div>
+        <div class="panel-head"><div><div class="eyebrow">Perfil</div><h2 id="profileName">Tu perfil</h2><p class="muted" id="profileMeta">Tu progreso se guarda en este dispositivo.</p></div></div>
         <div class="profile-grid">
           <div class="profile-card"><div class="big-stat"><span id="profileXp">0</span> XP</div><div class="muted">Experiencia total</div></div>
           <div class="profile-card"><div class="big-stat"><span id="profileLevel">1</span></div><div class="muted">Nivel</div></div>
@@ -290,6 +340,7 @@
           <select id="setGoal" class="input"><option value="30">30 XP</option><option value="50">50 XP</option><option value="100">100 XP</option></select>
         </div>
         <button class="btn-primary" id="btnSaveSettings">Guardar ajustes</button>
+        <button class="btn-ghost" id="btnLogout" style="margin:0 20px 24px;">Cerrar sesi?n</button>
       </section>
     </main>
 
@@ -307,8 +358,8 @@
   </nav>
 
   <canvas id="confetti" class="confetti"></canvas>
-  <script src="lessons.js?v=23"></script>
-  <script src="app.js?v=23"></script>
+  <script src="lessons.js?v=25"></script>
+  <script src="app.js?v=25"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
@@ -316,6 +367,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 

@@ -9,7 +9,8 @@
   const defaultState = () => ({
     name: "", goal: 50, theme: "dark", track: "js", lessonIndex: 0,
     completed: {}, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDate: null,
-    onboarded: false, activity: {} // { "YYYY-MM-DD": xpEarned }
+    onboarded: false, activity: {}, // { "YYYY-MM-DD": xpEarned }
+    user: null // {role, name, lastName1,lastName2,firstName,gradeGroup,email}
   });
   const load = () => { try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; } catch { return defaultState(); } };
   const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -46,6 +47,10 @@
     achievements: $("#achievements"), setName: $("#setName"), setGoal: $("#setGoal"), btnSaveSettings: $("#btnSaveSettings"),
     bottomNav: $("#bottomNav"), confetti: $("#confetti"),
     btnGoRoutes: $("#btnGoRoutes"),
+    authScreen: $("#authScreen"), authError: $("#authError"), adminError: $("#adminError"),
+    regLast1: $("#regLast1"), regLast2: $("#regLast2"), regFirst: $("#regFirst"), regGroup: $("#regGroup"), regEmail: $("#regEmail"),
+    btnStudentEnter: $("#btnStudentEnter"), btnAdminEnter: $("#btnAdminEnter"),
+    adminUser: $("#adminUser"), adminPass: $("#adminPass"),
     dashHello: $("#dashHello"), dashSub: $("#dashSub"), goalRing: $("#goalRing"), ringVal: $("#ringVal"),
     kpiXp: $("#kpiXp"), kpiXpDelta: $("#kpiXpDelta"), kpiLevel: $("#kpiLevel"), kpiLevelNext: $("#kpiLevelNext"),
     kpiStreak: $("#kpiStreak"), kpiDone: $("#kpiDone"), kpiDoneTotal: $("#kpiDoneTotal"),
@@ -208,7 +213,15 @@
   }
 
   function renderProfile() {
-    ui.profileName.textContent = state.name || "Tu perfil";
+    const u = state.user;
+    const display = u?.role === 'admin' ? (u.name || 'Administrador') : (fullStudentName(u) || state.name || "Tu perfil");
+    ui.profileName.textContent = display;
+    const meta = $("#profileMeta");
+    if (meta) {
+      if (u?.role === 'admin') meta.textContent = "Administrador ? Acceso completo";
+      else if (u) meta.textContent = `Grupo ${u.gradeGroup || ''} ? ${u.email || ''} ? Progreso guardado en este dispositivo`;
+      else meta.textContent = "Tu progreso se guarda en este dispositivo.";
+    }
     ui.profileXp.textContent = state.xp;
     ui.profileLevel.textContent = Math.floor(state.xp/100)+1;
     ui.profileDone.textContent = totalDone();
@@ -553,9 +566,11 @@
   let dashTimer = null;
   function renderDashboard(){
     if (!ui.dashHello) return;
-    const name = state.name || "Estudiante";
+    const u = state.user;
+    const name = u?.role === 'admin' ? (u.name || 'Administrador') : (fullStudentName(u) || state.name || "Estudiante");
     ui.dashHello.textContent = `Hola, ${name}`;
-    ui.dashSub.textContent = "Aqu? ves tu progreso en tiempo real. Puedes cambiar de curso cuando quieras.";
+    const meta = u?.role === 'admin' ? 'Modo administrador ? Monitoreo de plataforma' : `Grupo ${u?.gradeGroup || ''} ? ${u?.email || ''}`;
+    ui.dashSub.textContent = meta + " ? Aqu? ves tu progreso en tiempo real." ;
     const totalLessons = TRACKS.reduce((a,t)=>a+getLessons(t.id).length,0);
     const done = totalDone();
     const pct = totalLessons ? Math.round(done/totalLessons*100) : 0;
@@ -753,6 +768,8 @@
     setMascot("happy","Ajustes guardados.");
     alert("Ajustes guardados.");
   });
+  const btnLogout = $("#btnLogout");
+  if (btnLogout) btnLogout.addEventListener("click", () => { if(confirm("?Cerrar sesi?n?")) logout(); });
 
   // ---------- INSTALL (PWA) ----------
   let deferredPrompt = null;
@@ -762,12 +779,88 @@
     deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; ui.btnInstall.classList.add("hidden");
   });
 
-  // ---------- INIT ----------
-  function init() {
-    if (!state.onboarded) { setupOnboarding(); applyTheme(); ui.onboarding.classList.remove("hidden"); return; }
+  // ---------- AUTH ----------
+  function showAuth() {
+    ui.authScreen.classList.remove("hidden");
+    ui.onboarding.classList.add("hidden");
+    ui.app.style.display = "none";
+    ui.bottomNav.style.display = "none";
+  }
+  function fullStudentName(u) {
+    if (!u) return "";
+    return [u.lastName1, u.lastName2, u.firstName].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+  }
+  function setupAuth() {
+    $$(".auth-tab").forEach(tab => tab.addEventListener("click", () => {
+      $$(".auth-tab").forEach(t=>t.classList.remove("active"));
+      tab.classList.add("active");
+      const mode = tab.dataset.auth;
+      $("#authStudent").style.display = mode==="student" ? "" : "none";
+      $("#authAdmin").style.display = mode==="admin" ? "" : "none";
+      ui.authError.textContent = ""; ui.adminError.textContent = "";
+    }));
+
+    ui.btnStudentEnter.addEventListener("click", () => {
+      const last1 = ui.regLast1.value.trim();
+      const last2 = ui.regLast2.value.trim();
+      const first = ui.regFirst.value.trim();
+      const group = ui.regGroup.value;
+      const email = ui.regEmail.value.trim();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (!last1 || !last2 || !first || !group || !email) { ui.authError.textContent = "Completa todos los campos para continuar."; return; }
+      if (!emailOk) { ui.authError.textContent = "Escribe un correo electr?nico v?lido."; return; }
+      state.user = { role:"student", lastName1:last1, lastName2:last2, firstName:first, gradeGroup:group, email };
+      state.name = first; // friendly name
+      save();
+      ui.authError.textContent = "";
+      ui.authScreen.classList.add("hidden");
+      proceedAfterAuth();
+    });
+
+    ui.btnAdminEnter.addEventListener("click", () => {
+      const user = ui.adminUser.value.trim();
+      const pass = ui.adminPass.value;
+      if (user === "admin" && pass === "monitoreoc31") {
+        state.user = { role:"admin", name:"Jos? Luis Mayo Galeana", email:"admin@oxylab.local" };
+        state.name = "Jos? Luis";
+        save();
+        ui.adminError.textContent = "";
+        ui.authScreen.classList.add("hidden");
+        proceedAfterAuth();
+      } else {
+        ui.adminError.textContent = "Usuario o contrase?a incorrectos.";
+      }
+    });
+  }
+
+  function proceedAfterAuth() {
+    if (!state.onboarded && state.user?.role !== "admin") {
+      setupOnboarding();
+      // prefill name
+      if (state.user?.firstName) ui.obName.value = state.user.firstName;
+      applyTheme();
+      ui.onboarding.classList.remove("hidden");
+      return;
+    }
+    // admin skips onboarding
+    if (state.user?.role === "admin") { state.onboarded = true; save(); }
     showApp();
   }
-  // expose for onboarding start
+
+  function logout() {
+    state.user = null;
+    save();
+    showAuth();
+  }
+
+  // ---------- INIT ----------
+  function init() {
+    setupAuth();
+    applyTheme();
+    if (!state.user) { showAuth(); return; }
+    if (!state.onboarded && state.user.role !== "admin") { setupOnboarding(); if (state.user?.firstName) ui.obName.value = state.user.firstName; ui.onboarding.classList.remove("hidden"); return; }
+    showApp();
+  }
   init();
 })();
 
