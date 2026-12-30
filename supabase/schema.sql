@@ -34,20 +34,26 @@ alter table public.profiles add column if not exists username text unique;
 alter table public.profiles enable row level security;
 alter table public.progress enable row level security;
 
+-- Helper (avoids RLS recursion)
+create or replace function public.is_admin()
+returns boolean language sql security definer stable as 
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+;
+
 -- Students: own row (admin can read all)
 drop policy if exists "profiles read own" on public.profiles;
-create policy "profiles read own" on public.profiles for select using (auth.uid() = id or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role='admin'));
+create policy "profiles read own" on public.profiles for select using (auth.uid() = id or public.is_admin());
 drop policy if exists "profiles insert own" on public.profiles;
 create policy "profiles insert own" on public.profiles for insert with check (auth.uid() = id);
 drop policy if exists "profiles update own" on public.profiles;
-create policy "profiles update own" on public.profiles for update using (auth.uid() = id or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role='admin'));
+create policy "profiles update own" on public.profiles for update using (auth.uid() = id or public.is_admin());
 
 drop policy if exists "progress read own" on public.progress;
-create policy "progress read own" on public.progress for select using (auth.uid() = user_id or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role='admin'));
+create policy "progress read own" on public.progress for select using (auth.uid() = user_id or public.is_admin());
 drop policy if exists "progress insert own" on public.progress;
 create policy "progress insert own" on public.progress for insert with check (auth.uid() = user_id);
 drop policy if exists "progress update own" on public.progress;
-create policy "progress update own" on public.progress for update using (auth.uid() = user_id or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role='admin'));
+create policy "progress update own" on public.progress for update using (auth.uid() = user_id or public.is_admin());
 
 -- Allow anonymous lookup of email by username (for login)
 create or replace function public.get_email_by_username(uname text)
