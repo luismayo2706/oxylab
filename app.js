@@ -914,35 +914,103 @@
 
   function exportCSV() {
     const reg = getRegistry();
-    const header = ["Apellido paterno","Apellido materno","Nombre","Nombre completo","Grupo","Correo","XP","Lecciones completadas","Racha","Ultimo acceso"];
-    const rows = reg.map(r => [r.lastName1||'',r.lastName2||'',r.firstName||'',r.nameFull||'',r.gradeGroup||'',r.email||'',r.xp||0,r.completedCount||0,r.streak||0,r.lastSeen||'']);
-    const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-    const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8;"});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "oxylab_avances_alumnos.csv"; a.click();
+    const today = new Date().toLocaleString('es-MX');
+    const total = reg.length;
+    const avgXp = total ? Math.round(reg.reduce((a,r)=>a+(r.xp||0),0)/total) : 0;
+    const avgDone = total ? Math.round(reg.reduce((a,r)=>a+(r.completedCount||0),0)/total) : 0;
+    const rows = reg.map((r,i)=>`<tr>
+      <td>${i+1}</td><td>${escapeHtml(r.lastName1||'')}</td><td>${escapeHtml(r.lastName2||'')}</td><td>${escapeHtml(r.firstName||'')}</td>
+      <td>${escapeHtml(r.nameFull||'')}</td><td>${escapeHtml(r.gradeGroup||'')}</td><td>${escapeHtml(r.email||'')}</td>
+      <td style="text-align:right">${r.xp||0}</td><td style="text-align:right">${r.completedCount||0}</td><td style="text-align:right">${r.streak||0}</td>
+      <td>${escapeHtml((r.lastSeen||'').slice(0,19).replace('T',' '))}</td>
+    </tr>`).join('');
+    const html = `<!doctype html><html><head><meta charset="UTF-8">
+    <style>
+      body{font-family:Calibri,Arial,sans-serif;font-size:12px;color:#1a2b3c}
+      .title{font-size:20px;font-weight:bold;color:#0f6a4f;margin:0}
+      .sub{color:#567;margin:2px 0 12px 0}
+      .kpis{margin:10px 0 16px 0}
+      .kpis td{padding:8px 14px;border:1px solid #cfe0d8;background:#f3fbf7;font-weight:bold}
+      .kpis .lbl{font-size:10px;color:#567;font-weight:normal;display:block}
+      table.data{border-collapse:collapse;width:100%}
+      table.data th{background:#0f6a4f;color:#fff;padding:10px 8px;border:1px solid #0b5a42;text-align:left;font-size:11px}
+      table.data td{padding:8px;border:1px solid #d7e3df}
+      table.data tr:nth-child(even){background:#f7fbfa}
+      .foot{margin-top:10px;color:#678;font-size:10px}
+    </style></head><body>
+    <p class="title">Oxylab ? Reporte de avances de alumnos</p>
+    <p class="sub">Generado: ${escapeHtml(today)} | Administrador: Jos? Luis Mayo Galeana</p>
+    <table class="kpis"><tr>
+      <td><span class="lbl">Alumnos registrados</span>${total}</td>
+      <td><span class="lbl">XP promedio</span>${avgXp}</td>
+      <td><span class="lbl">Lecciones promedio</span>${avgDone}</td>
+      <td><span class="lbl">Plataforma</span>Oxylab</td>
+    </tr></table>
+    <table class="data">
+      <thead><tr><th>#</th><th>Apellido paterno</th><th>Apellido materno</th><th>Nombre(s)</th><th>Nombre completo</th><th>Grupo</th><th>Correo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>?ltimo acceso</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="11">Sin registros</td></tr>'}</tbody>
+    </table>
+    <p class="foot">Oxylab ? Reporte generado autom?ticamente ? ${escapeHtml(today)}</p>
+    </body></html>`;
+    const blob = new Blob(["\uFEFF"+html], {type:"application/vnd.ms-excel;charset=utf-8;"});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "oxylab_avances_alumnos.xls"; a.click();
     URL.revokeObjectURL(a.href);
   }
 
   function exportPDF() {
     const reg = getRegistry();
     const today = new Date().toLocaleString('es-MX');
-    const rows = reg.map(r => `<tr>
-      <td>${escapeHtml(r.nameFull||'')}</td><td>${escapeHtml(r.gradeGroup||'')}</td><td>${escapeHtml(r.email||'')}</td>
-      <td>${r.xp||0}</td><td>${r.completedCount||0}</td><td>${r.streak||0}</td><td>${escapeHtml((r.lastSeen||'').slice(0,10))}</td>
+    const total = reg.length;
+    const avgXp = total ? Math.round(reg.reduce((a,r)=>a+(r.xp||0),0)/total) : 0;
+    const avgDone = total ? Math.round(reg.reduce((a,r)=>a+(r.completedCount||0),0)/total) : 0;
+    const top = [...reg].sort((a,b)=>(b.xp||0)-(a.xp||0))[0];
+    const rows = reg.map((r,i) => `<tr>
+      <td class="n">${i+1}</td>
+      <td><div class="name">${escapeHtml(r.nameFull||'')}</div><div class="mail">${escapeHtml(r.email||'')}</div></td>
+      <td><span class="group">${escapeHtml(r.gradeGroup||'')}</span></td>
+      <td class="num">${r.xp||0}</td>
+      <td class="num">${r.completedCount||0}</td>
+      <td class="num">${r.streak||0}</td>
+      <td>${escapeHtml((r.lastSeen||'').slice(0,16).replace('T',' '))}</td>
     </tr>`).join('');
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Reporte Oxylab</title>
-    <style>body{font-family:Arial,sans-serif;padding:24px;color:#142033}h1{margin:0 0 4px}p{color:#456}
-    table{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}th,td{border:1px solid #cfd9e4;padding:8px;text-align:left}th{background:#eef5fb}
-    .kpis{display:flex;gap:16px;margin:16px 0}.kpi{padding:12px 16px;border:1px solid #d7e3ef;border-radius:10px;background:#f7fbff}
-    .kpi b{display:block;font-size:22px;color:#0f6a4f}</style></head><body>
-    <h1>Oxylab ? Reporte de avances</h1><p>Generado: ${escapeHtml(today)} ? Administrador: Jos? Luis Mayo Galeana</p>
-    <div class="kpis">
-      <div class="kpi"><b>${reg.length}</b>Alumnos</div>
-      <div class="kpi"><b>${reg.length?Math.round(reg.reduce((a,r)=>a+(r.xp||0),0)/reg.length):0}</b>XP promedio</div>
-      <div class="kpi"><b>${reg.length?Math.round(reg.reduce((a,r)=>a+(r.completedCount||0),0)/reg.length):0}</b>Lecciones promedio</div>
+    <style>
+      @page{size:A4;margin:18mm}
+      *{box-sizing:border-box}
+      body{font-family:Inter,Arial,sans-serif;margin:0;color:#16283a;background:#fff}
+      .header{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px;background:linear-gradient(135deg,#0f2a2a,#163b3a);color:#fff;border-radius:14px}
+      .brand{font-size:28px;font-weight:800;letter-spacing:-.5px}.brand span{color:#6AF0B0}
+      .sub{color:#b8d6cf;margin-top:6px;font-size:12px}
+      .meta{text-align:right;font-size:11px;color:#cfe7df;line-height:1.7}
+      .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+      .kpi{padding:14px 16px;border:1px solid #d9e8e3;border-radius:12px;background:#f6fbfa}
+      .kpi .lbl{font-size:10px;color:#5c7488;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+      .kpi .val{font-size:26px;font-weight:800;color:#103a34;margin-top:6px}
+      .section{margin:18px 0 10px;font-size:13px;font-weight:800;color:#163b3a}
+      table{width:100%;border-collapse:collapse;font-size:11px}
+      th{background:#163b3a;color:#fff;padding:10px 8px;text-align:left;font-size:10px;letter-spacing:.4px;text-transform:uppercase}
+      td{padding:9px 8px;border-bottom:1px solid #e3ecea;vertical-align:middle}
+      tr:nth-child(even){background:#f8fcfb}
+      .n{color:#6b8296;width:28px}.num{text-align:right;font-weight:700;color:#123}.name{font-weight:700;color:#16283a}.mail{font-size:10px;color:#6b8296;margin-top:2px}
+      .group{display:inline-block;padding:4px 8px;border-radius:999px;background:#eaf7f1;color:#1b6a52;font-weight:700;font-size:10px}
+      .footer{margin-top:18px;padding-top:10px;border-top:1px solid #dbe7e3;display:flex;justify-content:space-between;font-size:10px;color:#6b8296}
+      @media print{.no-print{display:none}}
+    </style></head><body>
+    <div class="header">
+      <div><div class="brand">Oxy<span>lab</span></div><div class="sub">Reporte profesional de avances de alumnos</div></div>
+      <div class="meta"><div><b>Administrador:</b> Jos? Luis Mayo Galeana</div><div><b>Generado:</b> ${escapeHtml(today)}</div><div><b>Plataforma:</b> Oxylab</div></div>
     </div>
-    <table><thead><tr><th>Alumno</th><th>Grupo</th><th>Correo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>Último acceso</th></tr></thead>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Alumnos registrados</div><div class="val">${total}</div></div>
+      <div class="kpi"><div class="lbl">XP promedio</div><div class="val">${avgXp}</div></div>
+      <div class="kpi"><div class="lbl">Lecciones promedio</div><div class="val">${avgDone}</div></div>
+      <div class="kpi"><div class="lbl">Mejor alumno (XP)</div><div class="val" style="font-size:16px">${escapeHtml(top?.nameFull || '-')}</div></div>
+    </div>
+    <div class="section">Detalle de alumnos</div>
+    <table><thead><tr><th>#</th><th>Alumno</th><th>Grupo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>?ltimo acceso</th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7">Sin registros</td></tr>'}</tbody></table>
-    <script>window.onload=()=>window.print()</script></body></html>`;
+    <div class="footer"><span>Oxylab ? Sistema de aprendizaje de programaci?n</span><span>Documento generado autom?ticamente</span></div>
+    <script>window.onload=()=>window.print()<\/script></body></html>`;
     const w = window.open('', '_blank');
     w.document.write(html); w.document.close();
   }

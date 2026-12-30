@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const cfg = window.OXYLAB_SUPABASE || {};
   const state = { mode: 'local', token: localStorage.getItem('oxylab_token') || null, user: null };
 

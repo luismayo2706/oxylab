@@ -1,4 +1,4 @@
-﻿# Oxylab - Configuración de Backend (Dual)
+# Oxylab - Configuración de Backend (Dual)
 
 La app selecciona backend automáticamente:
 - **LAN/AppServ (localhost/192.168.x.x):** usa PHP + MySQL (`/api`)
