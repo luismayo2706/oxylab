@@ -34,7 +34,16 @@
     saveRegistry(reg);
   };
   const load = () => { try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; } catch { return defaultState(); } };
-  const save = () => { localStorage.setItem(STORE_KEY, JSON.stringify(state)); upsertRegistry(); };
+  let saveTimer = null;
+  const syncProgressRemote = () => {
+    if (!window.OxyBackend || !OxyBackend.state.mode || OxyBackend.state.mode === 'local') return;
+    if (!state.user || state.user.role !== 'student') return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      OxyBackend.saveProgress({xp:state.xp,streak:state.streak,dailyXp:state.dailyXp,dailyDate:state.dailyDate,goal:state.goal,track:state.track,lessonIndex:state.lessonIndex,completed:state.completed,activity:state.activity}).catch(()=>{});
+    }, 600);
+  };
+  const save = () => { localStorage.setItem(STORE_KEY, JSON.stringify(state)); upsertRegistry(); syncProgressRemote(); };
   let state = load();
 
   const todayStr = () => new Date().toISOString().slice(0,10);
@@ -826,9 +835,12 @@
   function getRegistry() { return loadRegistry(); }
   function setRegistry(reg) { saveRegistry(reg); }
 
-  function renderAdmin() {
+  async function renderAdmin() {
     if (!state.user || state.user.role !== 'admin') return;
-    const reg = getRegistry();
+    let reg = getRegistry();
+    if (window.OxyBackend && OxyBackend.state.mode !== 'local') {
+      try { const remote = await OxyBackend.listStudents(); if (Array.isArray(remote)) reg = remote; } catch(e){ console.warn('admin remote:', e.message); }
+    }
     const q = ($("#admSearch")?.value || "").toLowerCase().trim();
     const gf = $("#admFilterGroup")?.value || "";
     const sort = $("#admSort")?.value || "name";
@@ -999,7 +1011,7 @@
       ui.authError.textContent = ""; ui.adminError.textContent = "";
     }));
 
-    ui.btnStudentEnter.addEventListener("click", () => {
+    ui.btnStudentEnter.addEventListener("click", async () => {
       const last1 = ui.regLast1.value.trim();
       const last2 = ui.regLast2.value.trim();
       const first = ui.regFirst.value.trim();
@@ -1008,6 +1020,7 @@
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (!last1 || !last2 || !first || !group || !email) { ui.authError.textContent = "Completa todos los campos para continuar."; return; }
       if (!emailOk) { ui.authError.textContent = "Escribe un correo electrónico válido."; return; }
+      try { if (window.OxyBackend && OxyBackend.state.mode !== 'local') await OxyBackend.registerStudent({ last_name1:last1, last_name2:last2, first_name:first, grade_group:group, email }); } catch(e){ console.warn('backend:', e.message); }
       state.user = { role:"student", lastName1:last1, lastName2:last2, firstName:first, gradeGroup:group, email };
       state.name = first; // friendly name
       // load existing progress if this student already exists
@@ -1023,13 +1036,14 @@
         state.track = existing.track || state.track;
         state.goal = existing.goal || state.goal;
       }
+      try { if (window.OxyBackend && OxyBackend.state.mode !== 'local') { const rp = await OxyBackend.loadProgress(); if (rp && (rp.xp || Object.keys(rp.completed||{}).length)) { state.completed = rp.completed||{}; state.xp=rp.xp||0; state.streak=rp.streak||0; state.dailyXp=rp.dailyXp||0; state.dailyDate=rp.dailyDate||null; state.activity=rp.activity||{}; state.track=rp.track||state.track; state.goal=rp.goal||state.goal; state.lessonIndex=rp.lessonIndex||0; } } } catch(e){ console.warn('remote progress:', e.message); }
       save();
       ui.authError.textContent = "";
       ui.authScreen.classList.add("hidden");
       proceedAfterAuth();
     });
 
-    ui.btnAdminEnter.addEventListener("click", () => {
+    ui.btnAdminEnter.addEventListener("click", async () => {
       const user = ui.adminUser.value.trim();
       const pass = ui.adminPass.value;
       if (user === "admin" && pass === "monitoreoc31") {
@@ -1079,8 +1093,9 @@
   }
 
   // ---------- INIT ----------
-  function init() {
+  async function init() {
     loadCustomLessonsIntoTracks();
+    if (window.OxyBackend) { try { await OxyBackend.init(); console.log('Oxylab backend:', OxyBackend.state.mode); const lbl=document.getElementById('backendModeLabel'); if(lbl){ const m=OxyBackend.state.mode; lbl.textContent = m==='php'?'Modo: PHP + MySQL (LAN)': m==='supabase'?'Modo: Supabase (Web/App)':'Modo local (sin backend)'; } } catch(e) { console.warn('backend init', e); } }
     setupAuth();
     applyTheme();
     if (!state.user) { showAuth(); return; }
