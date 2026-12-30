@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=37" />
+  <link rel="stylesheet" href="styles.css?v=38" />
 </head>
 <body>
   <div class="bg-glow bg-glow-a"></div>
@@ -34,8 +34,8 @@
       </div>
 
       <div class="auth-tabs">
-        <button class="auth-tab active" data-auth="student">Alumno</button>
-        <button class="auth-tab" data-auth="admin">Profesor / Admin</button>
+        <button class="auth-tab active" data-auth="student" id="authTabStudent">Alumno</button>
+        <button class="auth-tab" data-auth="admin" id="authTabAdmin">Profesor / Admin</button>
       </div>
 
       <div id="authStudent">
@@ -480,10 +480,10 @@
   </div>
 
   <canvas id="confetti" class="confetti"></canvas>
-  <script src="supabase/config.js?v=37"></script>
-  <script src="backend.js?v=37"></script>
-  <script src="lessons.js?v=37"></script>
-  <script src="app.js?v=37"></script>
+  <script src="supabase/config.js?v=38"></script>
+  <script src="backend.js?v=38"></script>
+  <script src="lessons.js?v=38"></script>
+  <script src="app.js?v=38"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
