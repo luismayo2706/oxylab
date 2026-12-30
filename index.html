@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <div class="bg-glow bg-glow-a"></div>
@@ -49,6 +49,7 @@
       </div>
       <nav class="main-nav">
         <button class="nav-btn active" data-nav="learn">Aprender</button>
+        <button class="nav-btn" data-nav="dashboard">Dashboard</button>
         <button class="nav-btn" data-nav="routes">Rutas</button>
         <button class="nav-btn" data-nav="practice">Retos</button>
         <button class="nav-btn" data-nav="profile">Perfil</button>
@@ -81,8 +82,11 @@
             <div class="track-badge" id="trackBadge">JS</div>
           </div>
           <div class="track-select-wrap">
-            <label class="field-label" for="trackSelect">Ruta</label>
-            <select id="trackSelect" class="track-select"></select>
+            <label class="field-label" for="trackSelect">Ruta actual (puedes cambiarla)</label>
+            <div class="track-switch-row">
+              <select id="trackSelect" class="track-select"></select>
+              <button class="btn-ghost tiny-btn" id="btnGoRoutes">Ver rutas</button>
+            </div>
           </div>
           <div class="progress-row">
             <div class="progress-label"><span>Progreso</span><span id="progressText">0/0</span></div>
@@ -177,6 +181,60 @@
       </section>
     </main>
 
+    <!-- DASHBOARD VIEW -->
+    <main class="layout single" id="view-dashboard" style="display:none">
+      <section class="dash-wrap">
+        <div class="panel dash-hero">
+          <div>
+            <div class="eyebrow">Dashboard del estudiante</div>
+            <h2 id="dashHello">Hola</h2>
+            <p class="muted" id="dashSub">Tu progreso en tiempo real.</p>
+          </div>
+          <div class="dash-hero-right">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" class="ring-bg"/>
+                <circle cx="60" cy="60" r="52" class="ring-fg" id="goalRing"/>
+              </svg>
+              <div class="ring-center"><div class="ring-val" id="ringVal">0%</div><div class="ring-lbl">Meta diaria</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="panel kpi"><div class="kpi-label">XP total</div><div class="kpi-value" id="kpiXp">0</div><div class="kpi-delta" id="kpiXpDelta">+0 hoy</div></div>
+          <div class="panel kpi"><div class="kpi-label">Nivel</div><div class="kpi-value" id="kpiLevel">1</div><div class="kpi-delta" id="kpiLevelNext">0/100 al siguiente</div></div>
+          <div class="panel kpi"><div class="kpi-label">Racha</div><div class="kpi-value" id="kpiStreak">0</div><div class="kpi-delta">d?as seguidos</div></div>
+          <div class="panel kpi"><div class="kpi-label">Lecciones</div><div class="kpi-value" id="kpiDone">0</div><div class="kpi-delta" id="kpiDoneTotal">de 0</div></div>
+        </div>
+
+        <div class="dash-charts">
+          <div class="panel chart-panel">
+            <div class="panel-head small"><div><div class="eyebrow">Actividad</div><div class="muted tiny">XP ganado (?ltimos 7 d?as)</div></div><div class="live-badge"><span class="live-dot"></span>En vivo</div></div>
+            <div class="chart-wrap"><canvas id="chartActivity" height="220"></canvas></div>
+          </div>
+          <div class="panel chart-panel">
+            <div class="panel-head small"><div><div class="eyebrow">Progreso por ruta</div><div class="muted tiny">Lecciones completadas</div></div></div>
+            <div class="chart-wrap"><canvas id="chartTracks" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <div class="dash-charts">
+          <div class="panel chart-panel">
+            <div class="panel-head small"><div><div class="eyebrow">Distribuci?n</div><div class="muted tiny">Avance general</div></div></div>
+            <div class="donut-row">
+              <div class="donut-wrap"><canvas id="chartDonut" width="220" height="220"></canvas><div class="donut-center"><div class="donut-val" id="donutVal">0%</div><div class="muted tiny">completado</div></div></div>
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+          </div>
+          <div class="panel chart-panel">
+            <div class="panel-head small"><div><div class="eyebrow">Rutas</div><div class="muted tiny">Cambia de curso cuando quieras</div></div></div>
+            <div class="dash-track-list" id="dashTrackList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
     <!-- ROUTES VIEW -->
     <main class="layout single" id="view-routes" style="display:none">
       <section class="panel">
@@ -242,15 +300,15 @@
   </div>
 
   <nav class="bottom-nav" id="bottomNav" style="display:none">
-    <button class="bnav active" data-nav="learn"><span class="bnav-ico">⌂</span><span>Inicio</span></button>
-    <button class="bnav" data-nav="routes"><span class="bnav-ico">◷</span><span>Rutas</span></button>
-    <button class="bnav" data-nav="practice"><span class="bnav-ico">⚡</span><span>Retos</span></button>
-    <button class="bnav" data-nav="profile"><span class="bnav-ico">●</span><span>Perfil</span></button>
+    <button class="bnav active" data-nav="learn"><span class="bnav-ico">?</span><span>Inicio</span></button>
+    <button class="bnav" data-nav="dashboard"><span class="bnav-ico">?</span><span>Panel</span></button>
+    <button class="bnav" data-nav="routes"><span class="bnav-ico">?</span><span>Rutas</span></button>
+    <button class="bnav" data-nav="profile"><span class="bnav-ico">?</span><span>Perfil</span></button>
   </nav>
 
   <canvas id="confetti" class="confetti"></canvas>
-  <script src="lessons.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="lessons.js?v=23"></script>
+  <script src="app.js?v=23"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
@@ -258,4 +316,6 @@
   </script>
 </body>
 </html>
+
+
 

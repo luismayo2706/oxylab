@@ -230,3 +230,57 @@ body{font-family:'Outfit',system-ui,-apple-system,sans-serif;background:radial-g
   .panel h2{font-size:24px}.editor-actions{width:100%}.editor-actions button{flex:1}
   .btn-primary,.btn-ghost{padding:10px 12px}
 }
+
+/* track switch */
+.track-switch-row{display:flex;gap:8px;align-items:center}
+.track-switch-row .track-select{flex:1}
+.tiny-btn{padding:8px 10px;font-size:12px;white-space:nowrap}
+/* dashboard */
+.dash-wrap{display:flex;flex-direction:column;gap:18px}
+.dash-hero{padding:22px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.dash-hero h2{margin:0;font-size:30px;letter-spacing:-.5px}
+.dash-hero-right{display:flex;align-items:center;gap:18px}
+.ring-wrap{position:relative;width:120px;height:120px;flex-shrink:0}
+.ring{width:120px;height:120px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#223247;stroke-width:10}
+[data-theme="light"] .ring-bg{stroke:#dbe7f2}
+.ring-fg{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327;transition:stroke-dashoffset 1s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-val{font-size:22px;font-weight:800}
+.ring-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{padding:20px}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.kpi-value{font-size:36px;font-weight:800;margin:8px 0 4px;line-height:1}
+.kpi-delta{font-size:12px;color:#8fdcc0}
+[data-theme="light"] .kpi-delta{color:#2a9d72}
+.dash-charts{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.chart-panel{padding-bottom:16px}
+.chart-wrap{padding:14px 18px 0}
+.chart-wrap canvas{width:100%;height:220px;display:block}
+.live-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#8fdcc0}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#6AF0B0;box-shadow:0 0 0 4px rgba(106,240,176,.15);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 4px rgba(106,240,176,.15)}50%{box-shadow:0 0 0 8px rgba(106,240,176,.05)}100%{box-shadow:0 0 0 4px rgba(106,240,176,.15)}}
+.donut-row{padding:16px 18px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donut-wrap{position:relative;width:220px;height:220px;flex-shrink:0}
+.donut-wrap canvas{width:220px;height:220px}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-val{font-size:30px;font-weight:800}
+.donut-legend{flex:1;min-width:180px;display:flex;flex-direction:column;gap:8px}
+.legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.legend-val{margin-left:auto;font-weight:700;color:var(--text)}
+.dash-track-list{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;max-height:280px;overflow:auto}
+.dash-track-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--panel-border);background:var(--panel2);cursor:pointer}
+.dash-track-item:hover{border-color:#4f8fc0}
+.dash-track-item.active{border-color:rgba(106,240,176,.35);background:rgba(106,240,176,.06)}
+.dash-track-item .dt-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
+.dash-track-item .dt-name{font-weight:700;font-size:14px}
+.dash-track-item .dt-meta{font-size:12px;color:var(--muted)}
+.dash-track-item .dt-bar{flex:1;height:8px;background:#0d141d;border-radius:999px;overflow:hidden;min-width:60px}
+[data-theme="light"] .dash-track-item .dt-bar{background:#e6eef6}
+.dash-track-item .dt-bar i{display:block;height:100%;border-radius:999px}
+.dash-track-item .dt-pct{font-size:12px;font-weight:700;color:var(--muted);min-width:38px;text-align:right}
+@media (max-width: 1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-charts{grid-template-columns:1fr}}
+@media (max-width: 700px){.kpi-grid{grid-template-columns:1fr 1fr}.donut-row{justify-content:center}}
+@media (max-width: 480px){.kpi-grid{grid-template-columns:1fr 1fr}.kpi-value{font-size:28px}.dash-hero{padding:18px}}

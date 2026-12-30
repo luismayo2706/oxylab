@@ -9,7 +9,7 @@
   const defaultState = () => ({
     name: "", goal: 50, theme: "dark", track: "js", lessonIndex: 0,
     completed: {}, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDate: null,
-    onboarded: false
+    onboarded: false, activity: {} // { "YYYY-MM-DD": xpEarned }
   });
   const load = () => { try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; } catch { return defaultState(); } };
   const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -19,7 +19,8 @@
   const ensureDaily = () => {
     const t = todayStr();
     if (state.dailyDate !== t) { state.dailyDate = t; state.dailyXp = 0; }
-    // streak check (if missed yesterday, keep streak but don't auto-increment; handled on completion)
+    if (!state.activity) state.activity = {};
+    if (!state.activity[t]) state.activity[t] = 0;
     if (state.lastDay) {
       const diff = Math.floor((new Date(t) - new Date(state.lastDay)) / 86400000);
       if (diff > 1) { state.streak = 0; }
@@ -43,7 +44,13 @@
     btnDaily: $("#btnDaily"), btnRandom: $("#btnRandom"), streakBig: $("#streakBig"),
     profileName: $("#profileName"), profileXp: $("#profileXp"), profileLevel: $("#profileLevel"), profileDone: $("#profileDone"), profileStreak: $("#profileStreak"),
     achievements: $("#achievements"), setName: $("#setName"), setGoal: $("#setGoal"), btnSaveSettings: $("#btnSaveSettings"),
-    bottomNav: $("#bottomNav"), confetti: $("#confetti")
+    bottomNav: $("#bottomNav"), confetti: $("#confetti"),
+    btnGoRoutes: $("#btnGoRoutes"),
+    dashHello: $("#dashHello"), dashSub: $("#dashSub"), goalRing: $("#goalRing"), ringVal: $("#ringVal"),
+    kpiXp: $("#kpiXp"), kpiXpDelta: $("#kpiXpDelta"), kpiLevel: $("#kpiLevel"), kpiLevelNext: $("#kpiLevelNext"),
+    kpiStreak: $("#kpiStreak"), kpiDone: $("#kpiDone"), kpiDoneTotal: $("#kpiDoneTotal"),
+    chartActivity: $("#chartActivity"), chartTracks: $("#chartTracks"), chartDonut: $("#chartDonut"),
+    donutVal: $("#donutVal"), donutLegend: $("#donutLegend"), dashTrackList: $("#dashTrackList")
   };
 
   const trackById = (id) => TRACKS.find(t => t.id === id) || TRACKS[0];
@@ -218,10 +225,10 @@
       {id:"streak3", name:"Racha 3 d?as", ok: state.streak>=3},
       {id:"alltrack", name:"Ruta completa", ok: TRACKS.some(t=>getLessons(t.id).length>0 && getLessons(t.id).every(l=>isDone(l.id)))}
     ];
-    ui.achievements.innerHTML = achs.map(a=>`<div class="ach ${a.ok?"unlocked":""}">${a.ok?"??":"??"} ${a.name}</div>`).join("");
+    ui.achievements.innerHTML = achs.map(a=>`<div class="ach ${a.ok?"unlocked":""}">${a.ok?"👋":"👋"} ${a.name}</div>`).join("");
   }
 
-  function renderAll() { renderTrackTabs(); renderTrack(); renderPath(); renderLesson(); renderStats(); renderRoutes(); renderProfile(); }
+  function renderAll() { renderTrackTabs(); renderTrack(); renderPath(); renderLesson(); renderStats(); renderRoutes(); renderProfile(); renderDashboard(); }
 
 
   // ---------- EDITOR ----------
@@ -457,6 +464,164 @@
   function runRubyLike(code){ return simCStyle(code,'ruby'); }
 
 
+
+  // ---------- DASHBOARD ----------
+  function lastNDays(n){
+    const out=[]; const now=new Date();
+    for(let i=n-1;i>=0;i--){ const d=new Date(now); d.setDate(now.getDate()-i); out.push(d.toISOString().slice(0,10)); }
+    return out;
+  }
+  function animateNumber(el, target, suffix=""){
+    const start = 0; const dur=800; const t0=performance.now();
+    function step(t){ const p=Math.min(1,(t-t0)/dur); const v=Math.round(start+(target-start)*(1-Math.pow(1-p,3))); el.textContent=v+suffix; if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function drawLineChart(canvas, labels, values, color){
+    if(!canvas) return;
+    const ctx=canvas.getContext('2d');
+    const W=canvas.clientWidth||600, H=220; const dpr=window.devicePixelRatio||1;
+    canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    const pad={l:36,r:16,t:16,b:28}; const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    const max=Math.max(10, ...values);
+    const x=i=>pad.l + (i*(iw/Math.max(1,values.length-1)));
+    const y=v=>pad.t + ih - (v/max)*ih;
+    // grid
+    ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--panel-border').trim()||'#243244';
+    ctx.lineWidth=1;
+    for(let g=0;g<=4;g++){ const gy=pad.t + (ih*g/4); ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke(); 
+      ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted2').trim()||'#7f93a8'; ctx.font='11px Outfit'; ctx.fillText(String(Math.round(max*(4-g)/4)),4,gy+4); }
+    // area
+    ctx.beginPath(); ctx.moveTo(x(0),y(values[0]||0));
+    for(let i=1;i<values.length;i++) ctx.lineTo(x(i),y(values[i]||0));
+    ctx.lineTo(x(values.length-1),pad.t+ih); ctx.lineTo(x(0),pad.t+ih); ctx.closePath();
+    const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+ih); grad.addColorStop(0,color+'55'); grad.addColorStop(1,color+'00');
+    ctx.fillStyle=grad; ctx.fill();
+    // line
+    ctx.beginPath(); ctx.moveTo(x(0),y(values[0]||0));
+    for(let i=1;i<values.length;i++) ctx.lineTo(x(i),y(values[i]||0));
+    ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.stroke();
+    // points
+    values.forEach((v,i)=>{ ctx.beginPath(); ctx.arc(x(i),y(v),3.5,0,Math.PI*2); ctx.fillStyle=color; ctx.fill(); ctx.strokeStyle='#0b0f14'; ctx.lineWidth=1.5; ctx.stroke(); });
+    // labels
+    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#9fb0c2'; ctx.font='11px Outfit'; ctx.textAlign='center';
+    labels.forEach((lb,i)=>ctx.fillText(lb, x(i), H-6));
+  }
+  function drawBarChart(canvas, labels, values, colors){
+    if(!canvas) return;
+    const ctx=canvas.getContext('2d');
+    const W=canvas.clientWidth||600, H=220; const dpr=window.devicePixelRatio||1;
+    canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    const pad={l:28,r:10,t:14,b:34}; const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    const max=Math.max(1,...values);
+    const bw = iw/values.length*0.6; const gap = iw/values.length*0.4;
+    // grid
+    ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--panel-border').trim()||'#243244'; ctx.lineWidth=1;
+    for(let g=0;g<=4;g++){ const gy=pad.t + (ih*g/4); ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke(); }
+    values.forEach((v,i)=>{
+      const bh=(v/max)*ih; const x=pad.l + i*(bw+gap)+gap/2; const y=pad.t+ih-bh;
+      const col=colors[i]||'#6AF0B0';
+      const grad=ctx.createLinearGradient(0,y,0,pad.t+ih); grad.addColorStop(0,col); grad.addColorStop(1,col+'66');
+      ctx.fillStyle=grad; roundRect(ctx,x,y,bw,Math.max(2,bh),6); ctx.fill();
+      ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#9fb0c2'; ctx.font='10px Outfit'; ctx.textAlign='center';
+      const lbl = labels[i].length>6?labels[i].slice(0,5)+'?':labels[i];
+      ctx.fillText(lbl, x+bw/2, H-8);
+      ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#eef4fb'; ctx.font='11px Outfit';
+      ctx.fillText(String(v), x+bw/2, y-5);
+    });
+  }
+  function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function drawDonut(canvas, segments){
+    if(!canvas) return;
+    const ctx=canvas.getContext('2d'); const dpr=window.devicePixelRatio||1;
+    const S=220; canvas.width=S*dpr; canvas.height=S*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,S,S);
+    const total = segments.reduce((a,s)=>a+s.value,0) || 1;
+    let a = -Math.PI/2; const cx=110, cy=110, r=90, ir=62;
+    segments.forEach(seg=>{
+      const slice = (seg.value/total)*Math.PI*2;
+      ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r);
+      ctx.arc(cx,cy,r,a,a+slice); ctx.arc(cx,cy,ir,a+slice,a,true); ctx.closePath();
+      ctx.fillStyle=seg.color; ctx.fill();
+      a += slice;
+    });
+    // inner hole
+    ctx.beginPath(); ctx.arc(cx,cy,ir-2,0,Math.PI*2); ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--panel').trim()||'#141b24'; ctx.fill();
+  }
+
+  let dashTimer = null;
+  function renderDashboard(){
+    if (!ui.dashHello) return;
+    const name = state.name || "Estudiante";
+    ui.dashHello.textContent = `Hola, ${name}`;
+    ui.dashSub.textContent = "Aqu? ves tu progreso en tiempo real. Puedes cambiar de curso cuando quieras.";
+    const totalLessons = TRACKS.reduce((a,t)=>a+getLessons(t.id).length,0);
+    const done = totalDone();
+    const pct = totalLessons ? Math.round(done/totalLessons*100) : 0;
+    const goal = state.goal || 50;
+    const dailyPct = Math.min(100, Math.round((state.dailyXp/goal)*100));
+    // ring
+    const circ = 2*Math.PI*52;
+    ui.goalRing.style.strokeDasharray = String(circ);
+    ui.goalRing.style.strokeDashoffset = String(circ * (1 - dailyPct/100));
+    ui.ringVal.textContent = dailyPct + "%";
+    // KPIs
+    animateNumber(ui.kpiXp, state.xp);
+    ui.kpiXpDelta.textContent = `+${state.dailyXp} hoy`;
+    ui.kpiLevel.textContent = String(Math.floor(state.xp/100)+1);
+    ui.kpiLevelNext.textContent = `${state.xp%100}/100 al siguiente`;
+    animateNumber(ui.kpiStreak, state.streak);
+    animateNumber(ui.kpiDone, done);
+    ui.kpiDoneTotal.textContent = `de ${totalLessons}`;
+
+    // activity chart
+    const days = lastNDays(7);
+    const vals = days.map(d => (state.activity && state.activity[d]) ? state.activity[d] : 0);
+    const labels = days.map(d => d.slice(5).replace('-','/'));
+    drawLineChart(ui.chartActivity, labels, vals, '#6AF0B0');
+
+    // per-track bar
+    const tLabels = TRACKS.map(t=>t.name);
+    const tVals = TRACKS.map(t=>getLessons(t.id).filter(l=>isDone(l.id)).length);
+    const tColors = TRACKS.map(t=>t.color);
+    drawBarChart(ui.chartTracks, tLabels, tVals, tColors);
+
+    // donut
+    const remaining = Math.max(0, totalLessons-done);
+    drawDonut(ui.chartDonut, [{value:done,color:'#6AF0B0'},{value:remaining,color:'#2a3a4f'}]);
+    ui.donutVal.textContent = pct + '%';
+    ui.donutLegend.innerHTML = `
+      <div class="legend-item"><span class="legend-dot" style="background:#6AF0B0"></span>Completadas<span class="legend-val">${done}</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#2a3a4f"></span>Pendientes<span class="legend-val">${remaining}</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#5AD7FF"></span>Rutas activas<span class="legend-val">${TRACKS.length}</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#ffd37a"></span>Meta diaria<span class="legend-val">${state.dailyXp}/${goal} XP</span></div>
+    `;
+
+    // track list (change course)
+    ui.dashTrackList.innerHTML = TRACKS.map(t=>{
+      const ls=getLessons(t.id); const dn=ls.filter(l=>isDone(l.id)).length; const p=ls.length?Math.round(dn/ls.length*100):0;
+      const active = t.id===state.track;
+      return `<div class="dash-track-item ${active?'active':''}" data-track="${t.id}">
+        <div class="dt-ico" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55">${t.icon}</div>
+        <div style="min-width:90px"><div class="dt-name">${t.name}</div><div class="dt-meta">${dn}/${ls.length} lecciones</div></div>
+        <div class="dt-bar"><i style="width:${p}%;background:${t.color}"></i></div>
+        <div class="dt-pct">${p}%</div>
+      </div>`;
+    }).join('');
+    ui.dashTrackList.querySelectorAll('.dash-track-item').forEach(el=>el.addEventListener('click',()=>{
+      state.track = el.dataset.track; state.lessonIndex = 0; save(); switchView('learn'); renderAll();
+    }));
+
+    // live refresh (animated "real-time" feel)
+    clearInterval(dashTimer);
+    dashTimer = setInterval(()=>{
+      if (document.getElementById('view-dashboard').style.display === 'none') return;
+      // subtle refresh of charts (simulates live)
+      drawLineChart(ui.chartActivity, labels, vals, '#6AF0B0');
+      const pulse = ui.goalRing; if(pulse){ pulse.style.filter = 'drop-shadow(0 0 6px rgba(106,240,176,.6))'; setTimeout(()=>pulse.style.filter='',400); }
+    }, 4000);
+  }
   // ---------- CHECK ----------
   function check() {
     const l = currentLesson();
@@ -493,13 +658,15 @@
         state.xp += l.xp;
         state.dailyXp += l.xp;
         const t = todayStr();
+        if (!state.activity) state.activity = {};
+        state.activity[t] = (state.activity[t] || 0) + l.xp;
         if (state.lastDay !== t) {
           const diff = state.lastDay ? Math.floor((new Date(t)-new Date(state.lastDay))/86400000) : 999;
           state.streak = (diff === 1) ? (state.streak + 1) : 1;
           state.lastDay = t;
         }
         save();
-        renderStats(); renderTrack(); renderPath(); renderRoutes(); renderProfile();
+        renderStats(); renderTrack(); renderPath(); renderRoutes(); renderProfile(); renderDashboard();
       }
       burstConfetti();
     } else {
@@ -531,16 +698,16 @@
 
   // ---------- NAV ----------
   function switchView(name) {
-    ["learn","routes","practice","profile"].forEach(v => {
+    ["learn","dashboard","routes","practice","profile"].forEach(v => {
       const el = document.getElementById("view-"+v);
-      if (el) el.style.display = (v===name ? (v==="learn"?"":"") : "none");
-      if (el && v==="learn") el.style.display = name==="learn" ? "" : "none";
+      if (el) el.style.display = (v===name ? "" : "none");
     });
     $$(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.nav===name));
     $$(".bnav").forEach(b=>b.classList.toggle("active", b.dataset.nav===name));
     if (name==="profile") renderProfile();
     if (name==="routes") renderRoutes();
     if (name==="practice") renderStats();
+    if (name==="dashboard") renderDashboard();
     window.scrollTo({top:0,behavior:"smooth"});
   }
 
@@ -558,6 +725,7 @@
     if ((e.ctrlKey||e.metaKey) && e.key === "Enter") { e.preventDefault(); check(); }
   });
   ui.trackSelect.addEventListener("change", (e) => { state.track = e.target.value; state.lessonIndex = 0; save(); renderAll(); });
+  if (ui.btnGoRoutes) ui.btnGoRoutes.addEventListener("click", () => switchView("routes"));
 
   $$(".nav-btn, .bnav").forEach(b => b.addEventListener("click", () => switchView(b.dataset.nav)));
   ui.avatarBtn.addEventListener("click", ()=>switchView("profile"));
