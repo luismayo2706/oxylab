@@ -4175,7 +4175,7 @@ window.OXYLAB_LESSONS = {
   "alg": [
     {
       "id": "alg-1",
-      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "module": "Módulo 1 · ¿Qué es un algoritmo?",
       "title": "Qué es un algoritmo",
       "sub": "Pasos ordenados para resolver un problema.",
       "xp": 10,
@@ -4198,7 +4198,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-2",
-      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "module": "Módulo 1 · ¿Qué es un algoritmo?",
       "title": "Secuencia",
       "sub": "Un paso tras otro.",
       "xp": 10,
@@ -4220,7 +4220,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-3",
-      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "module": "Módulo 1 · ¿Qué es un algoritmo?",
       "title": "Entrada, proceso, salida",
       "sub": "Estructura básica.",
       "xp": 10,
@@ -4242,7 +4242,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-4",
-      "module": "Módulo 1 ? ¿Qué es un algoritmo?",
+      "module": "Módulo 1 · ¿Qué es un algoritmo?",
       "title": "Diagrama de flujo: s?mbolos",
       "sub": "Formas básicas.",
       "xp": 10,
@@ -4265,7 +4265,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-5",
-      "module": "Módulo 2 ? Variables y secuencia",
+      "module": "Módulo 2 · Variables y secuencia",
       "title": "Variable en algoritmo",
       "sub": "Guardar un dato.",
       "xp": 15,
@@ -4288,7 +4288,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-6",
-      "module": "Módulo 2 ? Variables y secuencia",
+      "module": "Módulo 2 · Variables y secuencia",
       "title": "Constante en algoritmo",
       "sub": "Valor fijo.",
       "xp": 15,
@@ -4310,7 +4310,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-7",
-      "module": "Módulo 2 ? Variables y secuencia",
+      "module": "Módulo 2 · Variables y secuencia",
       "title": "Proceso con variables",
       "sub": "Calcular.",
       "xp": 15,
@@ -4332,7 +4332,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-8",
-      "module": "Módulo 2 ? Variables y secuencia",
+      "module": "Módulo 2 · Variables y secuencia",
       "title": "Algoritmo de área",
       "sub": "Fórmula.",
       "xp": 15,
@@ -4354,7 +4354,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-9",
-      "module": "Módulo 2 ? Variables y secuencia",
+      "module": "Módulo 2 · Variables y secuencia",
       "title": "Usar constante en fórmula",
       "sub": "Const + var.",
       "xp": 20,
@@ -4376,7 +4376,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-10",
-      "module": "Módulo 2 ? Variables y secuencia",
+      "module": "Módulo 2 · Variables y secuencia",
       "title": "Algoritmo paso a paso",
       "sub": "Secuencia completa.",
       "xp": 20,
@@ -4399,7 +4399,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-11",
-      "module": "Módulo 3 ? Decisiones",
+      "module": "Módulo 3 · Decisiones",
       "title": "Decisión simple",
       "sub": "Si / no.",
       "xp": 20,
@@ -4422,7 +4422,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-12",
-      "module": "Módulo 3 ? Decisiones",
+      "module": "Módulo 3 · Decisiones",
       "title": "Si / si no",
       "sub": "Dos caminos.",
       "xp": 20,
@@ -4445,7 +4445,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-13",
-      "module": "Módulo 3 ? Decisiones",
+      "module": "Módulo 3 · Decisiones",
       "title": "Aprobar o reprobar",
       "sub": "Decisión práctica.",
       "xp": 20,
@@ -4467,7 +4467,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-14",
-      "module": "Módulo 3 ? Decisiones",
+      "module": "Módulo 3 · Decisiones",
       "title": "Comparar números",
       "sub": "Mayor que.",
       "xp": 20,
@@ -4489,7 +4489,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-15",
-      "module": "Módulo 3 ? Decisiones",
+      "module": "Módulo 3 · Decisiones",
       "title": "Constante en decisión",
       "sub": "Umbral fijo.",
       "xp": 25,
@@ -4511,7 +4511,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-16",
-      "module": "Módulo 4 ? Bucles y lógica",
+      "module": "Módulo 4 · Bucles y lógica",
       "title": "Bucle contado",
       "sub": "Repetir.",
       "xp": 25,
@@ -4535,7 +4535,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-17",
-      "module": "Módulo 4 ? Bucles y lógica",
+      "module": "Módulo 4 · Bucles y lógica",
       "title": "Bucle con suma",
       "sub": "Acumulador.",
       "xp": 25,
@@ -4557,7 +4557,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-18",
-      "module": "Módulo 4 ? Bucles y lógica",
+      "module": "Módulo 4 · Bucles y lógica",
       "title": "Tabla de multiplicar",
       "sub": "Bucle práctico.",
       "xp": 25,
@@ -4579,7 +4579,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-19",
-      "module": "Módulo 4 ? Bucles y lógica",
+      "module": "Módulo 4 · Bucles y lógica",
       "title": "Algoritmo completo",
       "sub": "Decisión + cálculo.",
       "xp": 30,
@@ -4601,7 +4601,7 @@ window.OXYLAB_LESSONS = {
     },
     {
       "id": "alg-20",
-      "module": "Módulo 4 ? Bucles y lógica",
+      "module": "Módulo 4 · Bucles y lógica",
       "title": "Reto final: algoritmo",
       "sub": "Todo junto.",
       "xp": 30,
