@@ -1,4 +1,4 @@
-﻿# Oxylab
+# Oxylab
 
 Oxylab es una app web/PWA para aprender programación paso a paso con ejercicios prácticos (variables, constantes, operaciones y retos).
 
