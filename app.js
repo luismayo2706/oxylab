@@ -150,7 +150,7 @@
       const ls = lessons.filter(l=>l.module===m);
       const d = ls.filter(l=>isDone(l.id)).length;
       const pct = ls.length ? Math.round(d/ls.length*100) : 0;
-      return `<div class="mod-prog-row"><span style="min-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.replace(/M?dulo \d+ ? /,'')}</span><div class="bar"><i style="width:${pct}%;background:linear-gradient(90deg,${tr.color},${tr.color}aa)"></i></div><span>${d}/${ls.length}</span></div>`;
+      return `<div class="mod-prog-row"><span style="min-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.replace(/Módulo \d+ · /,'')}</span><div class="bar"><i style="width:${pct}%;background:linear-gradient(90deg,${tr.color},${tr.color}aa)"></i></div><span>${d}/${ls.length}</span></div>`;
     }).join("");
   }
 
@@ -162,7 +162,7 @@
       const locked = i > 0 && !isDone(lessons[i-1].id) && !done && !active;
       const cls = ["path-node", done?"done":"", active?"active":"", locked?"locked":""].filter(Boolean).join(" ");
       const icon = done ? "?" : (locked ? "?" : (i+1));
-      return `<div class="${cls}" data-idx="${i}" role="button" tabindex="0" aria-label="Lecci?n ${i+1}: ${l.title}">
+      return `<div class="${cls}" data-idx="${i}" role="button" tabindex="0" aria-label="Lección ${i+1}: ${l.title}">
         <div class="node-dot">${icon}</div>
         <div class="node-info"><div class="node-title">${i+1}. ${l.title}</div><div class="node-sub">${l.module}</div></div>
       </div>`;
@@ -186,14 +186,14 @@
     ui.taskText.innerHTML = l.task;
     ui.fileName.textContent = fileNameFor(tr.id);
     ui.editor.value = l.starter || "";
-    ui.consoleOut.textContent = "// La salida aparecer? aqu?\n";
+    ui.consoleOut.textContent = "// La salida aparecerá aquí\n";
     ui.consoleOut.className = "console-out";
     ui.feedback.className = "feedback hidden";
     ui.feedback.textContent = "";
     ui.btnNext.classList.add("hidden");
     ui.testsList.innerHTML = l.tests.map(t => `<div class="test-item"><span class="test-icon">?</span><span>${t.name}</span></div>`).join("");
     ui.testBadge.textContent = `0/${l.tests.length}`;
-    setMascot("neutral", l.hint || "Lee la instrucci?n y escribe el c?digo paso a paso.");
+    setMascot("neutral", l.hint || "Lee la instrucción y escribe el código paso a paso.");
     ui.editorHint.innerHTML = hintFor(tr.id);
     renderAutocomplete(tr.id);
     syncEditor();
@@ -202,7 +202,7 @@
   function fileNameFor(id) { return ({js:"main.js", py:"main.py", ts:"main.ts", java:"Main.java", csharp:"Program.cs", go:"main.go", php:"index.php", ruby:"main.rb", git:"terminal.sh", alg:"algoritmo.js"})[id] || "main.txt"; }
   function hintFor(id) {
     const m = {js:"Usa <code>console.log()</code> para mostrar en consola.", py:"Usa <code>print()</code> para mostrar en consola.", ts:"Declara tipos y usa <code>console.log()</code>.", java:"Usa <code>System.out.println()</code>.", csharp:"Usa <code>Console.WriteLine()</code>.", go:"Usa <code>fmt.Println()</code>.", php:"Usa <code>echo</code>.", ruby:"Usa <code>puts</code>.", git:"Escribe el comando Git exacto.", alg:"Piensa en pasos: entrada ? proceso ? salida."};
-    return "Tip: " + (m[id] || "Sigue la instrucci?n.");
+    return "Tip: " + (m[id] || "Sigue la instrucción.");
   }
 
   function renderStats() {
@@ -258,7 +258,7 @@
       {id:"a50", name:"50 lecciones", ok: totalDone()>=50},
       {id:"xp100", name:"100 XP", ok: state.xp>=100},
       {id:"xp500", name:"500 XP", ok: state.xp>=500},
-      {id:"streak3", name:"Racha 3 d?as", ok: state.streak>=3},
+      {id:"streak3", name:"Racha 3 días", ok: state.streak>=3},
       {id:"alltrack", name:"Ruta completa", ok: TRACKS.some(t=>getLessons(t.id).length>0 && getLessons(t.id).every(l=>isDone(l.id)))}
     ];
     ui.achievements.innerHTML = achs.map(a=>`<div class="ach ${a.ok?"unlocked":""}">${a.ok?"👋":"👋"} ${a.name}</div>`).join("");
@@ -394,7 +394,7 @@
       if (m = expr.match(/^(.+)\s*\*\s*(.+)$/)) return Number(evalExpr(m[1])) * Number(evalExpr(m[2]));
       if (m = expr.match(/^(.+)\s*\/\s*(.+)$/)) return Number(evalExpr(m[1])) / Number(evalExpr(m[2]));
       if (m = expr.match(/^(.+)\s*==\s*(.+)$/)) return evalExpr(m[1]) === evalExpr(m[2]);
-      throw new Error("Expresi?n no soportada: " + expr);
+      throw new Error("Expresión no soportada: " + expr);
     };
     try {
       for (let raw of lines) {
@@ -403,7 +403,7 @@
         let m;
         if (m = line.match(/^print\((.*)\)$/)) { const inner=m[1].trim(); out.push(inner===""?"":String(evalExpr(inner))); continue; }
         if (m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/)) { env[m[1]] = evalExpr(m[2]); continue; }
-        throw new Error("L?nea no soportada: " + line);
+        throw new Error("Línea no soportada: " + line);
       }
       return {ok:true,out:out.join("\n")};
     } catch(e){ return {ok:false,out:(out.join("\n")+(out.length?"\n":""))+"Error: "+e.message}; }
@@ -417,15 +417,15 @@
     for (const line of lines) {
       if (line === "git init") responses.push("Initialized empty Git repository in /project/.git/");
       else if (line === "git status") responses.push("On branch main\nnothing to commit, working tree clean");
-      else if (line.startsWith("git add")) responses.push("Cambios agregados al ?rea de preparaci?n.");
+      else if (line.startsWith("git add")) responses.push("Cambios agregados al área de preparación.");
       else if (line.startsWith("git commit")) { const m=line.match(/-m\s+["'](.+)["']/); responses.push(`[main ${(Math.random().toString(16).slice(2,9))}] ${m?m[1]:"mensaje"}\n 1 file changed`); }
       else if (line.startsWith("git branch")) responses.push(line==="git branch"?"* main":"Rama creada.");
       else if (line.startsWith("git checkout") || line.startsWith("git switch")) responses.push("Cambiado de rama.");
       else if (line.startsWith("git merge")) responses.push("Merge completado.");
-      else if (line.startsWith("git log")) responses.push("commit a1b2c3d (HEAD -> main)\nAuthor: T? <tu@email.com>\n\n    Primer commit");
+      else if (line.startsWith("git log")) responses.push("commit a1b2c3d (HEAD -> main)\nAuthor: Tú <tu@email.com>\n\n    Primer commit");
       else if (line.startsWith("git remote add")) responses.push("Remoto agregado.");
       else if (line.startsWith("git push")) responses.push("Cambios enviados al remoto.");
-      else if (line.startsWith("git pull")) responses.push("Ya est?s actualizado.");
+      else if (line.startsWith("git pull")) responses.push("Ya estás actualizado.");
       else if (line.startsWith("git clone")) responses.push("Repositorio clonado.");
       else if (line.startsWith("echo ")) responses.push(line.replace(/^echo\s+/, '').replace(/^"|"$/g,'').replace(/^'|'$/g,''));
       else if (line.startsWith("mkdir ")) responses.push("");
@@ -561,7 +561,7 @@
       const grad=ctx.createLinearGradient(0,y,0,pad.t+ih); grad.addColorStop(0,col); grad.addColorStop(1,col+'66');
       ctx.fillStyle=grad; roundRect(ctx,x,y,bw,Math.max(2,bh),6); ctx.fill();
       ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#9fb0c2'; ctx.font='10px Outfit'; ctx.textAlign='center';
-      const lbl = labels[i].length>6?labels[i].slice(0,5)+'?':labels[i];
+      const lbl = labels[i].length>6?labels[i].slice(0,5)+'…':labels[i];
       ctx.fillText(lbl, x+bw/2, H-8);
       ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#eef4fb'; ctx.font='11px Outfit';
       ctx.fillText(String(v), x+bw/2, y-5);
@@ -592,8 +592,8 @@
     const u = state.user;
     const name = u?.role === 'admin' ? (u.name || 'Administrador') : (fullStudentName(u) || state.name || "Estudiante");
     ui.dashHello.textContent = `Hola, ${name}`;
-    const meta = u?.role === 'admin' ? 'Modo administrador ? Monitoreo de plataforma' : `Grupo ${u?.gradeGroup || ''} ? ${u?.email || ''}`;
-    ui.dashSub.textContent = meta + " ? Aqu? ves tu progreso en tiempo real." ;
+    const meta = u?.role === 'admin' ? 'Modo administrador ? Monitoreo de plataforma' : `Grupo ${u?.gradeGroup || ''} · ${u?.email || ''}`;
+    ui.dashSub.textContent = meta + " · Aquí ves tu progreso en tiempo real." ;
     const totalLessons = TRACKS.reduce((a,t)=>a+getLessons(t.id).length,0);
     const done = totalDone();
     const pct = totalLessons ? Math.round(done/totalLessons*100) : 0;
@@ -709,8 +709,8 @@
       burstConfetti();
     } else {
       ui.feedback.className = "feedback error shake";
-      ui.feedback.textContent = result.ok ? "A?n no pasa. Revisa el objetivo y vuelve a intentar." : "Hay un error en tu c?digo. Mira la consola.";
-      setMascot("sad", result.ok ? "Casi. Revisa el objetivo y ajusta tu c?digo." : "Hay un error. Lee el mensaje de la consola y corr?gelo.");
+      ui.feedback.textContent = result.ok ? "Aún no pasa. Revisa el objetivo y vuelve a intentar." : "Hay un error en tu código. Mira la consola.";
+      setMascot("sad", result.ok ? "Casi. Revisa el objetivo y ajusta tu código." : "Hay un error. Lee el mensaje de la consola y corrígelo.");
       ui.btnNext.classList.add("hidden");
     }
   }
@@ -752,8 +752,8 @@
 
   // ---------- EVENTS ----------
   ui.btnRun.addEventListener("click", check);
-  ui.btnReset.addEventListener("click", () => { const l=currentLesson(); ui.editor.value = l.starter||""; ui.consoleOut.textContent="// La salida aparecer? aqu?\n"; ui.consoleOut.className="console-out"; ui.feedback.className="feedback hidden"; ui.btnNext.classList.add("hidden"); setMascot("neutral","Editor reiniciado. Intenta de nuevo."); syncEditor(); });
-  ui.btnSolution.addEventListener("click", () => { const l=currentLesson(); ui.editor.value = l.solution||""; setMascot("neutral","Esa es una soluci?n posible. Intenta entenderla y luego ejec?tala."); syncEditor(); });
+  ui.btnReset.addEventListener("click", () => { const l=currentLesson(); ui.editor.value = l.starter||""; ui.consoleOut.textContent="// La salida aparecerá aquí\n"; ui.consoleOut.className="console-out"; ui.feedback.className="feedback hidden"; ui.btnNext.classList.add("hidden"); setMascot("neutral","Editor reiniciado. Intenta de nuevo."); syncEditor(); });
+  ui.btnSolution.addEventListener("click", () => { const l=currentLesson(); ui.editor.value = l.solution||""; setMascot("neutral","Esa es una solución posible. Intenta entenderla y luego ejecútala."); syncEditor(); });
   ui.btnClear.addEventListener("click", () => { ui.consoleOut.textContent=""; ui.consoleOut.className="console-out"; });
   ui.btnFormat.addEventListener("click", formatCode);
   ui.btnNext.addEventListener("click", () => { const lessons=getLessons(state.track); if (state.lessonIndex < lessons.length-1){ state.lessonIndex++; save(); renderLesson(); renderPath(); renderTrack(); window.scrollTo({top:0,behavior:"smooth"});} else { setMascot("happy","¡Completaste esta ruta! Elige otra en Rutas."); } });
@@ -793,9 +793,9 @@
     alert("Ajustes guardados.");
   });
   const btnLogout = $("#btnLogout");
-  if (btnLogout) btnLogout.addEventListener("click", () => { if(confirm("?Cerrar sesi?n?")) logout(); });
+  if (btnLogout) btnLogout.addEventListener("click", () => { if(confirm("?Cerrar sesión?")) logout(); });
   const btnLogoutTop = $("#btnLogoutTop");
-  if (btnLogoutTop) btnLogoutTop.addEventListener("click", () => { if(confirm("?Cerrar sesi?n?")) logout(); });
+  if (btnLogoutTop) btnLogoutTop.addEventListener("click", () => { if(confirm("?Cerrar sesión?")) logout(); });
 
   // admin
   const navAdmin = $("#navAdmin");
@@ -818,7 +818,7 @@
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; ui.btnInstall.classList.remove("hidden"); });
   ui.btnInstall.addEventListener("click", async () => {
-    if (!deferredPrompt) { alert("Para instalar: usa el men? del navegador y elige 'Instalar app' / 'Agregar a pantalla de inicio'."); return; }
+    if (!deferredPrompt) { alert("Para instalar: usa el menú del navegador y elige 'Instalar app' / 'Agregar a pantalla de inicio'."); return; }
     deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; ui.btnInstall.classList.add("hidden");
   });
 
@@ -928,7 +928,7 @@
       <div class="kpi"><b>${reg.length?Math.round(reg.reduce((a,r)=>a+(r.xp||0),0)/reg.length):0}</b>XP promedio</div>
       <div class="kpi"><b>${reg.length?Math.round(reg.reduce((a,r)=>a+(r.completedCount||0),0)/reg.length):0}</b>Lecciones promedio</div>
     </div>
-    <table><thead><tr><th>Alumno</th><th>Grupo</th><th>Correo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>?ltimo acceso</th></tr></thead>
+    <table><thead><tr><th>Alumno</th><th>Grupo</th><th>Correo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>Último acceso</th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7">Sin registros</td></tr>'}</tbody></table>
     <script>window.onload=()=>window.print()</script></body></html>`;
     const w = window.open('', '_blank');
@@ -961,21 +961,21 @@
     const title = $("#admContentTitle").value.trim();
     const task = $("#admContentTask").value.trim();
     const expected = $("#admContentExpected").value.trim();
-    if(!title || !task || !expected){ alert('Completa t?tulo, tarea y salida esperada.'); return; }
+    if(!title || !task || !expected){ alert('Completa título, tarea y salida esperada.'); return; }
     const list = loadCustomLessons();
     const id = 'custom-' + Date.now();
     list.push({id, track, title, task, expected});
     saveCustomLessons(list);
     // also inject into live LESSONS so it appears
-    const lesson = {id, module:"M?dulo personalizado", title, sub:"Lecci?n agregada por el administrador", xp:20,
+    const lesson = {id, module:"Módulo personalizado", title, sub:"Lección agregada por el administrador", xp:20,
       content:`<h3>${escapeHtml(title)}</h3><p>${escapeHtml(task)}</p>`,
-      task:escapeHtml(task), starter:"// tu soluci?n\n", hints:["Sigue la instrucci?n."], solution:"",
+      task:escapeHtml(task), starter:"// tu solución\n", hints:["Sigue la instrucción."], solution:"",
       tests:[{name:"Salida esperada", type:"output", expected:expected, hint:`Debe mostrar: ${expected}`}]};
     if (!LESSONS[track]) LESSONS[track]=[];
     LESSONS[track].push(lesson);
     $("#admContentTitle").value=''; $("#admContentTask").value=''; $("#admContentExpected").value='';
     renderContentAdmin(); renderAll();
-    alert('Lecci?n agregada.');
+    alert('Lección agregada.');
   }
 
   // ---------- AUTH ----------
@@ -1007,7 +1007,7 @@
       const email = ui.regEmail.value.trim();
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (!last1 || !last2 || !first || !group || !email) { ui.authError.textContent = "Completa todos los campos para continuar."; return; }
-      if (!emailOk) { ui.authError.textContent = "Escribe un correo electr?nico v?lido."; return; }
+      if (!emailOk) { ui.authError.textContent = "Escribe un correo electrónico válido."; return; }
       state.user = { role:"student", lastName1:last1, lastName2:last2, firstName:first, gradeGroup:group, email };
       state.name = first; // friendly name
       // load existing progress if this student already exists
@@ -1040,7 +1040,7 @@
         ui.authScreen.classList.add("hidden");
         proceedAfterAuth();
       } else {
-        ui.adminError.textContent = "Usuario o contrase?a incorrectos.";
+        ui.adminError.textContent = "Usuario o contraseña incorrectos.";
       }
     });
   }
@@ -1071,9 +1071,9 @@
     list.forEach(c => {
       if (!LESSONS[c.track]) LESSONS[c.track] = [];
       if (LESSONS[c.track].some(l=>l.id===c.id)) return;
-      LESSONS[c.track].push({id:c.id, module:"M?dulo personalizado", title:c.title, sub:"Lecci?n agregada por el administrador", xp:20,
+      LESSONS[c.track].push({id:c.id, module:"Módulo personalizado", title:c.title, sub:"Lección agregada por el administrador", xp:20,
         content:`<h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.task)}</p>`,
-        task:escapeHtml(c.task), starter:"// tu soluci?n\n", hints:["Sigue la instrucci?n."], solution:"",
+        task:escapeHtml(c.task), starter:"// tu solución\n", hints:["Sigue la instrucción."], solution:"",
         tests:[{name:"Salida esperada", type:"output", expected:c.expected, hint:`Debe mostrar: ${c.expected}`}]});
     });
   }

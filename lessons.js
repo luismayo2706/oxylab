@@ -5124,11 +5124,11 @@ window.OXYLAB_LESSONS = {
     {
       "id": "alg-4",
       "module": "Módulo 1 · ¿Qué es un algoritmo?",
-      "title": "Diagrama de flujo: s?mbolos",
+      "title": "Diagrama de flujo: simbolos",
       "sub": "Formas básicas.",
       "xp": 10,
-      "content": "<h3>Símbolos</h3><p><b>?valo</b>: Inicio/Fin. <b>Rect?ngulo</b>: Proceso. <b>Paralelogramo</b>: Entrada/Salida. <b>Rombo</b>: Decisión.</p>",
-      "task": "Representa la salida \"Hola\" imprimi?ndola.",
+      "content": "<h3>Símbolos</h3><p><b>?valo</b>: Inicio/Fin. <b>Rectángulo</b>: Proceso. <b>Paralelogramo</b>: Entrada/Salida. <b>Rombo</b>: Decisión.</p>",
+      "task": "Representa la salida \"Hola\" imprimiéndola.",
       "starter": "// salida\n",
       "hints": [
         "console.log(\"Hola\")"
@@ -5150,8 +5150,8 @@ window.OXYLAB_LESSONS = {
       "title": "Variable en algoritmo",
       "sub": "Guardar un dato.",
       "xp": 15,
-      "content": "<h3>Variable</h3><p>Una variable guarda un dato para usarlo despu?s.</p>",
-      "task": "Crea nombre=\"Ana\" y mu?stralo.",
+      "content": "<h3>Variable</h3><p>Una variable guarda un dato para usarlo después.</p>",
+      "task": "Crea nombre=\"Ana\" y muéstralo.",
       "starter": "// variable\n",
       "hints": [
         "let nombre = \"Ana\";"
@@ -5174,7 +5174,7 @@ window.OXYLAB_LESSONS = {
       "sub": "Valor fijo.",
       "xp": 15,
       "content": "<h3>Constante</h3><p>Una constante no cambia durante el algoritmo.</p>",
-      "task": "Crea const PI = 3.14 y mu?strala.",
+      "task": "Crea const PI = 3.14 y muéstrala.",
       "starter": "// constante\n",
       "hints": [
         "const PI = 3.14;"
@@ -5217,7 +5217,7 @@ window.OXYLAB_LESSONS = {
       "title": "Algoritmo de área",
       "sub": "Fórmula.",
       "xp": 15,
-      "content": "<h3>área de rect?ngulo</h3><p>área = base * altura</p>",
+      "content": "<h3>área de rectángulo</h3><p>área = base * altura</p>",
       "task": "base=5, altura=3, muestra área.",
       "starter": "let base = 5;\nlet altura = 3;\n// área\n",
       "hints": [
