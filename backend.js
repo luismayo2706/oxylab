@@ -31,7 +31,10 @@
   async function sb(path, opts={}) {
     const r = await fetch(cfg.url + path, { ...opts, headers: { ...sbHeaders(opts.token), ...(opts.headers||{}) } });
     const j = await r.json().catch(()=> ({}));
-    if (!r.ok) throw new Error(j.error_description || j.message || j.error || 'Error Supabase');
+    if (!r.ok) {
+      const msg = j.error_description || j.msg || j.message || j.error || (typeof j === 'string' ? j : '') || Error Supabase ();
+      throw new Error(msg);
+    }
     return j;
   }
 
