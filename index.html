@@ -57,29 +57,45 @@
 
         <div id="stuRegisterBox" style="display:none">
           <p class="muted tiny" style="margin-bottom:10px">Registro único. Después entrarás con tu usuario y contraseña.</p>
-          <label class="field-label">Apellido paterno</label>
-          <input id="regLast1" class="input" placeholder="Apellido paterno" maxlength="40" />
-          <label class="field-label">Apellido materno</label>
-          <input id="regLast2" class="input" placeholder="Apellido materno" maxlength="40" />
-          <label class="field-label">Nombre(s)</label>
-          <input id="regFirst" class="input" placeholder="Nombre(s)" maxlength="40" />
-          <label class="field-label">Grado y grupo</label>
-          <select id="regGroup" class="input">
-            <option value="">Selecciona tu grupo</option>
-            <option value="1°A">1°A</option>
-            <option value="2°A">2°A</option>
-            <option value="3°A">3°A</option>
-          </select>
+          <div class="auth-grid-2">
+            <div class="field">
+              <label class="field-label">Apellido paterno</label>
+              <input id="regLast1" class="input" placeholder="Apellido paterno" maxlength="40" />
+            </div>
+            <div class="field">
+              <label class="field-label">Apellido materno</label>
+              <input id="regLast2" class="input" placeholder="Apellido materno" maxlength="40" />
+            </div>
+            <div class="field">
+              <label class="field-label">Nombre(s)</label>
+              <input id="regFirst" class="input" placeholder="Nombre(s)" maxlength="40" />
+            </div>
+            <div class="field">
+              <label class="field-label">Grado y grupo</label>
+              <select id="regGroup" class="input">
+                <option value="">Selecciona tu grupo</option>
+                <option value="1°A">1°A</option>
+                <option value="2°A">2°A</option>
+                <option value="3°A">3°A</option>
+              </select>
+            </div>
+          </div>
           <label class="field-label">Correo electrónico</label>
           <input id="regEmail" class="input" type="email" placeholder="tucorreo@ejemplo.com" maxlength="80" />
-          <label class="field-label">Crea tu contraseña</label>
-          <input id="regPass" class="input" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
-          <label class="field-label">Confirma tu contraseña</label>
-          <input id="regPass2" class="input" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" />
+          <div class="auth-grid-2" style="margin-top:8px">
+            <div class="field">
+              <label class="field-label">Crea tu contraseña</label>
+              <input id="regPass" class="input" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+            </div>
+            <div class="field">
+              <label class="field-label">Confirma tu contraseña</label>
+              <input id="regPass2" class="input" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" />
+            </div>
+          </div>
           <div class="username-preview" id="usernamePreview">Tu usuario será: <strong id="usernamePreviewValue">nombre.apellido</strong></div>
           <div class="auth-error" id="authError"></div>
           <button class="btn-primary btn-full" id="btnStudentRegister">Crear cuenta</button>
-          <p class="muted tiny" style="margin-top:10px;text-align:center">¿Ya tienes cuenta? <button class="link-btn" id="goLogin" type="button">Ingresa aquí</button></p>
+          <p class="muted tiny" style="margin-top:8px;text-align:center">¿Ya tienes cuenta? <button class="link-btn" id="goLogin" type="button">Ingresa aquí</button></p>
         </div>
       </div>
 

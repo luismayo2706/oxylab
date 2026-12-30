@@ -173,9 +173,9 @@ body{font-family:'Outfit',system-ui,-apple-system,sans-serif;background:radial-g
 .fc-arrow{fill:#7fa7cc}
 .fc-label{fill:#ffcc88;font-size:12px;font-family:Outfit, sans-serif}
 /* modal/onboarding */
-.modal{position:fixed;inset:0;background:rgba(5,10,16,.72);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{position:fixed;inset:0;background:rgba(5,10,16,.72);backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:24px 20px;overflow-y:auto}
 .modal.hidden{display:none}
-.modal-card{width:min(520px,100%);background:var(--panel);border:1px solid var(--panel-border);border-radius:24px;padding:28px;box-shadow:var(--shadow)}
+.modal-card{width:min(520px,100%);background:var(--panel);border:1px solid var(--panel-border);border-radius:24px;padding:28px;box-shadow:var(--shadow);margin:auto 0}
 .modal-mascot{width:72px;height:72px;margin-bottom:10px}
 .modal-card h2{margin:0 0 6px;font-size:32px}
 .choice-row{display:flex;gap:10px;margin:8px 0 6px;flex-wrap:wrap}
@@ -374,3 +374,24 @@ body{font-family:'Outfit',system-ui,-apple-system,sans-serif;background:radial-g
 /* bottom nav icon fix */
 .bnav-ico{display:flex;align-items:center;justify-content:center}
 .bnav-ico svg{display:block}
+
+/* Auth layout compact/pro */
+.auth-card{max-width:620px;padding:24px 24px 20px}
+.auth-brand{margin-bottom:14px}
+.auth-brand .logo-img{width:44px;height:44px}
+.auth-brand h2{font-size:28px}
+.auth-tabs{margin-bottom:14px}
+.auth-subtabs{margin-bottom:10px}
+.auth-card .field-label{margin:8px 0 5px;font-size:10px}
+.auth-card .input,.auth-card .track-select{padding:10px 12px;font-size:14px}
+.auth-card .btn-primary{margin-top:4px}
+.auth-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.auth-grid-2 .field{min-width:0}
+.auth-grid-2 .field-label{margin-top:0}
+.auth-note{margin-top:10px !important}
+@media (max-width: 640px){
+  .modal{padding:14px 12px}
+  .auth-card{padding:18px 16px 16px;border-radius:20px}
+  .auth-grid-2{grid-template-columns:1fr;gap:0}
+  .auth-card .field-label{margin-top:8px}
+}
