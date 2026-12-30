@@ -1040,15 +1040,15 @@
   async function triggerInstall() {
     if (deferredPrompt) {
       deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
-      if (ui.btnInstall) ui.btnInstall.classList.add("hidden");
       hideInstallBanner();
       return;
     }
     if (isIOS()) {
-      showInstallBanner("En iPhone/iPad: toca Compartir y luego 'Agregar a pantalla de inicio'.", false);
+      showInstallBanner("En iPhone/iPad: toca el botón Compartir (⬆) y luego 'Agregar a pantalla de inicio'.", false);
+      alert("Para instalar en iPhone/iPad:\n1. Toca Compartir (⬆)\n2. Elige 'Agregar a pantalla de inicio'\n3. Confirma 'Agregar'");
       return;
     }
-    alert("Para instalar: abre el menú del navegador y elige 'Instalar app' o 'Agregar a pantalla de inicio'.");
+    showInstallBanner("Para instalar: abre el menú del navegador y elige 'Instalar app' o 'Agregar a pantalla de inicio'.", false);
   }
   if (ui.btnInstall) ui.btnInstall.addEventListener("click", triggerInstall);
   if (btnInstallBanner) btnInstallBanner.addEventListener("click", triggerInstall);
