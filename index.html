@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=26" />
 </head>
 <body>
   <div class="bg-glow bg-glow-a"></div>
@@ -103,6 +103,7 @@
         <button class="nav-btn" data-nav="routes">Rutas</button>
         <button class="nav-btn" data-nav="practice">Retos</button>
         <button class="nav-btn" data-nav="profile">Perfil</button>
+        <button class="nav-btn admin-only" data-nav="admin" id="navAdmin" style="display:none">Admin</button>
       </nav>
       <div class="topbar-right">
         <button class="icon-btn" id="btnTheme" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
@@ -115,6 +116,7 @@
           <span class="xp-gem">◆</span>
           <span id="xpCount">0</span> XP
         </div>
+        <button class="icon-btn" id="btnLogoutTop" title="Cerrar sesi?n" aria-label="Cerrar sesi?n">Salir</button>
         <div class="avatar" id="avatarBtn" title="Perfil"><span id="avatarLetter">O</span></div>
       </div>
     </header>
@@ -344,6 +346,88 @@
       </section>
     </main>
 
+    <!-- ADMIN VIEW -->
+    <main class="layout single" id="view-admin" style="display:none">
+      <section class="dash-wrap">
+        <div class="panel dash-hero">
+          <div>
+            <div class="eyebrow">Panel de administraci?n</div>
+            <h2>Monitoreo de alumnos</h2>
+            <p class="muted">Filtra, revisa avances, reinicia ajustes y exporta reportes.</p>
+          </div>
+          <div class="admin-actions">
+            <button class="btn-ghost" id="btnExportCsv">Exportar Excel (CSV)</button>
+            <button class="btn-primary" id="btnExportPdf">Exportar PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="panel kpi"><div class="kpi-label">Alumnos</div><div class="kpi-value" id="admTotal">0</div><div class="kpi-delta">registrados</div></div>
+          <div class="panel kpi"><div class="kpi-label">XP promedio</div><div class="kpi-value" id="admAvgXp">0</div><div class="kpi-delta">por alumno</div></div>
+          <div class="panel kpi"><div class="kpi-label">Lecciones promedio</div><div class="kpi-value" id="admAvgDone">0</div><div class="kpi-delta">completadas</div></div>
+          <div class="panel kpi"><div class="kpi-label">Activos hoy</div><div class="kpi-value" id="admActiveToday">0</div><div class="kpi-delta">alumnos</div></div>
+        </div>
+
+        <div class="dash-charts">
+          <div class="panel chart-panel">
+            <div class="panel-head small"><div><div class="eyebrow">Alumnos por grupo</div><div class="muted tiny">Distribuci?n</div></div></div>
+            <div class="chart-wrap"><canvas id="chartGroups" height="220"></canvas></div>
+          </div>
+          <div class="panel chart-panel">
+            <div class="panel-head small"><div><div class="eyebrow">XP por grupo</div><div class="muted tiny">Rendimiento</div></div></div>
+            <div class="chart-wrap"><canvas id="chartGroupXp" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><div class="eyebrow">Alumnos</div><h2>Lista de avance</h2></div></div>
+          <div class="admin-toolbar">
+            <input id="admSearch" class="input" placeholder="Buscar por nombre o correo..." />
+            <select id="admFilterGroup" class="input">
+              <option value="">Todos los grupos</option>
+              <option value="1?A">1?A</option>
+              <option value="2?A">2?A</option>
+              <option value="3?A">3?A</option>
+            </select>
+            <select id="admSort" class="input">
+              <option value="name">Ordenar: nombre</option>
+              <option value="xp">Ordenar: XP</option>
+              <option value="done">Ordenar: lecciones</option>
+              <option value="recent">Ordenar: reciente</option>
+            </select>
+            <button class="btn-ghost" id="btnResetAll">Reiniciar todo</button>
+          </div>
+          <div class="table-wrap">
+            <table class="adm-table" id="admTable">
+              <thead><tr><th>Alumno</th><th>Grupo</th><th>Correo</th><th>XP</th><th>Lecciones</th><th>Racha</th><th>?ltimo acceso</th><th>Acciones</th></tr></thead>
+              <tbody id="admTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><div class="eyebrow">Contenido</div><h2>Gesti?n de contenido</h2><p class="muted">Agrega o quita lecciones personalizadas (se guardan localmente).</p></div></div>
+          <div class="content-admin">
+            <div class="content-form">
+              <label class="field-label">Ruta</label>
+              <select id="admContentTrack" class="input"></select>
+              <label class="field-label">T?tulo de lecci?n</label>
+              <input id="admContentTitle" class="input" placeholder="Ej. Variables avanzadas" />
+              <label class="field-label">Instrucci?n / tarea</label>
+              <input id="admContentTask" class="input" placeholder="Describe la tarea" />
+              <label class="field-label">Respuesta esperada (salida)</label>
+              <input id="admContentExpected" class="input" placeholder="Salida esperada" />
+              <button class="btn-primary" id="btnAddContent">Agregar lecci?n</button>
+            </div>
+            <div class="content-list-wrap">
+              <div class="field-label">Lecciones personalizadas</div>
+              <div id="admContentList" class="content-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
     <footer class="footer">
       <span>Oxylab · aprende practicando</span>
       <span class="muted">Progreso guardado localmente</span>
@@ -358,8 +442,8 @@
   </nav>
 
   <canvas id="confetti" class="confetti"></canvas>
-  <script src="lessons.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="lessons.js?v=26"></script>
+  <script src="app.js?v=28"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
@@ -367,6 +451,9 @@
   </script>
 </body>
 </html>
+
+
+
 
 
 
