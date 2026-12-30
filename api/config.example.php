@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Copia este archivo como config.php y ajusta tus credenciales locales.
 // NO subas config.php con contraseñas reales a un repo público.
 declare(strict_types=1);

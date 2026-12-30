@@ -1,4 +1,4 @@
-﻿-- Oxylab MySQL schema (AppServ / LAN)
+-- Oxylab MySQL schema (AppServ / LAN)
 CREATE DATABASE IF NOT EXISTS oxylab CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE oxylab;
 
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS progress (
   CONSTRAINT fk_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Admin default (password: monitoreoc31)
+-- Admin por defecto (login por config.php; este registro es referencia)
 INSERT INTO users (role, full_name, email, password_hash)
-VALUES ('admin', 'José Luis Mayo Galeana', 'admin@oxylab.local', '$2y$10$0Qm6o8Qqv2n7m0b1m4v8nO0kQkq1v3l7m5v8nO0kQkq1v3l7m5v8nO')
+VALUES ('admin', 'José Luis Mayo Galeana', 'admin@oxylab.local', '$2y$10$SEWZ/po/Exxh7CuIFNHJjOockzL0H36H0kBgEpdZvDPN147ukc5Xe')
 ON DUPLICATE KEY UPDATE full_name=VALUES(full_name);
