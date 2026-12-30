@@ -1,0 +1,15 @@
+﻿{
+  "name": "oxylab",
+  "version": "1.0.0",
+  "description": "Oxylab - aprende a programar paso a paso con ejercicios prácticos.",
+  "private": true,
+  "scripts": {
+    "start": "npx serve .",
+    "cap:init": "npx cap init Oxylab com.oxylab.app --web-dir=.",
+    "cap:add:android": "npx cap add android",
+    "cap:add:ios": "npx cap add ios",
+    "cap:sync": "npx cap sync"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

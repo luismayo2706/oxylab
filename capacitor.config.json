@@ -1,0 +1,9 @@
+﻿{
+  "appId": "com.oxylab.app",
+  "appName": "Oxylab",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
